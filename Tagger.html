@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dt_theme")||"black"}catch(e){}</script>
+<title>Dataset Tagger</title>
+<style>
+:root{
+  --bg:#000;--panel:#0a0a0a;--field:#000;
+  --line:#262626;--line2:#3a3a3a;
+  --text:#ededed;--muted:#737373;
+  --accent:#fff;--accent-text:#000;--accent-hover:#d4d4d4;--danger:#ff5d5d;--dbg:#1a0d0d;--dline:#3a1f1f;
+  --hov:#141414;--hov2:#171717;--hline:#777;--line3:#aaa;--card-hover:#4a4a4a;--tool-hover:#333;--ph:#555;--arrow:#777;
+  --track:#2b2b2b;--thumb-sc:#2a2a2a;--thumb-sc-h:#444;--scrollc:#2e2e2e;
+  --glow:var(--glow);--glow1:var(--glow1);--glow2:var(--glow2);--glow3:var(--glow3);--glow4:var(--glow4);
+  --tbox-focus:#050505;--toast-bg:#000;--lb-bg:rgba(0,0,0,.94);--img-bg:#000;--sel-bg:#fff;--sel-text:#000;--on-muted:#555;
+  --prog-bg:#111;--backdrop:rgba(0,0,0,.72);--shadow:var(--shadow);--ul:#555;color-scheme:dark;
+  --r:12px;--w:220px;
+  --ease:cubic-bezier(.2,.8,.2,1)
+}
+:root[data-theme=white]{
+  --bg:#fff;--panel:#f7f7f7;--field:#fff;--line:#e2e2e2;--line2:#cfcfcf;--text:#111;--muted:#6b6b6b;
+  --accent:#000;--accent-text:#fff;--accent-hover:#333;--danger:#d92d2d;--dbg:#fdecec;--dline:#f1c4c4;
+  --hov:#ececec;--hov2:#eee;--hline:#999;--line3:#666;--card-hover:#aaa;--tool-hover:#c4c4c4;--ph:#aaa;--arrow:#888;
+  --track:#d6d6d6;--thumb-sc:#cfcfcf;--thumb-sc-h:#aaa;--scrollc:#cfcfcf;
+  --glow:rgba(0,0,0,.10);--glow1:rgba(0,0,0,.12);--glow2:rgba(0,0,0,.05);--glow3:rgba(0,0,0,.14);--glow4:rgba(0,0,0,.22);
+  --tbox-focus:#fafafa;--toast-bg:#fff;--lb-bg:rgba(255,255,255,.95);--img-bg:#f0f0f0;--sel-bg:#000;--sel-text:#fff;--on-muted:#aaa;
+  --prog-bg:#eee;--backdrop:rgba(0,0,0,.4);--shadow:rgba(0,0,0,.25);--ul:#bbb;color-scheme:light}
+:root[data-theme=gray]{
+  --bg:#2b2b2b;--panel:#333;--field:#262626;--line:#444;--line2:#565656;--text:#ececec;--muted:#9a9a9a;
+  --accent:#ececec;--accent-text:#222;--accent-hover:#cfcfcf;--danger:#ff7676;--dbg:#3b2a2a;--dline:#5a3a3a;
+  --hov:#3d3d3d;--hov2:#404040;--hline:#8a8a8a;--line3:#aaa;--card-hover:#6a6a6a;--tool-hover:#555;--ph:#777;--arrow:#999;
+  --track:#555;--thumb-sc:#555;--thumb-sc-h:#777;--scrollc:#555;
+  --glow:var(--glow);--glow1:var(--glow1);--glow2:rgba(255,255,255,.07);--glow3:var(--glow3);--glow4:var(--glow4);
+  --tbox-focus:#2c2c2c;--toast-bg:#222;--lb-bg:rgba(20,20,20,.94);--img-bg:#222;--sel-bg:#ececec;--sel-text:#222;--on-muted:#666;
+  --prog-bg:#222;--backdrop:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.5);--ul:#777;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:14px/1.45 -apple-system,"Inter","Segoe UI",Roboto,system-ui,"PingFang SC","Microsoft YaHei","Hiragino Sans","Yu Gothic UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+::selection{background:var(--sel-bg);color:var(--sel-text)}
+*{scrollbar-width:thin;scrollbar-color:var(--scrollc) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--thumb-sc);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--thumb-sc-h)}
+
+button,select,input,textarea{font:inherit;color:var(--text)}
+button{background:transparent;border:1px solid var(--line2);border-radius:9px;padding:7px 14px;cursor:pointer;white-space:nowrap;
+  transition:background .18s,border-color .18s,color .18s,transform .14s var(--ease)}
+button:hover{border-color:var(--hline);background:var(--hov)}
+button:active{transform:scale(.96)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:600}
+button.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+button.danger{color:var(--danger);border-color:var(--dline)}
+button.danger:hover{background:var(--dbg);border-color:var(--danger)}
+input,select{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--line3)}
+::placeholder{color:var(--ph)}
+select{appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--arrow) 50%),linear-gradient(135deg,var(--arrow) 50%,transparent 50%);
+  background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px}
+select option{background:var(--panel)}
+input[type=range]{accent-color:var(--accent);width:90px;padding:0;border:0;vertical-align:middle}
+input[type=number]{-moz-appearance:textfield}
+
+/* header */
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex:none}
+header h1{font-size:15px;font-weight:600;letter-spacing:.02em;margin:0 8px 0 0}
+header h1 span{color:var(--muted);font-weight:400}
+header label{display:flex;align-items:center;gap:8px}
+.spacer{flex:1}
+header select.hs{width:auto;padding:6px 26px 6px 10px}
+header label.hl span{color:var(--muted);font-size:12px;white-space:nowrap}
+.hint{color:var(--muted);font-size:12px}
+
+/* tools row */
+.tools{display:flex;gap:10px;padding:10px 14px 0;flex:none;flex-wrap:wrap}
+.tool{flex:1 1 290px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;
+  transition:border-color .2s}
+.tool:hover{border-color:var(--tool-hover)}
+.tool.grow{flex:1.6 1 380px}
+.tool.slim{flex:0 1 260px}
+.tool h3{margin:0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.line{display:flex;gap:8px;min-width:0}
+.field{flex:1;display:flex;align-items:stretch;min-width:0;background:var(--field);border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  transition:border-color .2s,box-shadow .25s}
+.field:focus-within{border-color:var(--line3);box-shadow:0 0 0 3px var(--glow2)}
+.field input,.field select{border:0;border-radius:0;background-color:transparent;min-width:0;flex:1;box-shadow:none}
+.field select{flex:none;width:auto;border-left:1px solid var(--line)}
+.field>button{border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;color:var(--text)}
+.field>button:hover{background:var(--hov2)}
+.field>button.primary{background:var(--accent);color:var(--accent-text);border-left-color:var(--accent)}
+.field>button.primary:hover{background:var(--accent-hover)}
+.field .pre,.field .sep{display:flex;align-items:center;padding:0 0 0 10px;color:var(--muted);font-size:12px}
+.field .sep{padding:0 2px;font-size:14px}
+#addAfter{display:none;flex:0 1 170px;border-left:1px solid var(--line)}
+#addField.after #addAfter{display:block}
+.field.mini input{text-align:center;padding-left:4px;padding-right:4px}
+
+/* tag bar */
+.tagbar{margin:10px 14px 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;flex:none;display:flex;gap:16px}
+.tagmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.tagside{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:6px}
+.size{display:flex;align-items:center;gap:9px;color:var(--muted);cursor:default}
+input[type=range].slider{-webkit-appearance:none;appearance:none;width:140px;height:18px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;--p:25%}
+.slider:focus{outline:none;border:0}
+.slider::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--p),var(--track) var(--p))}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-5px;border:0;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 0 var(--glow1),0 1px 4px var(--shadow);transition:box-shadow .2s,transform .15s var(--ease)}
+.slider:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px var(--glow),0 1px 4px var(--shadow)}
+.slider:active::-webkit-slider-thumb{transform:scale(1.15);box-shadow:0 0 0 7px var(--glow3),0 1px 4px var(--shadow)}
+.slider:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px var(--glow4)}
+.slider::-moz-range-track{height:4px;border-radius:4px;background:var(--track)}
+.slider::-moz-range-progress{height:4px;border-radius:4px;background:var(--accent)}
+.slider::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--accent);box-shadow:0 1px 4px var(--shadow);transition:box-shadow .2s,transform .15s var(--ease)}
+.slider:hover::-moz-range-thumb{box-shadow:0 0 0 5px var(--glow),0 1px 4px var(--shadow)}
+.slider:active::-moz-range-thumb{transform:scale(1.15)}
+.tagtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tagtop h3{margin:0 6px 0 0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.tagtop .field{flex:0 1 220px}
+.tagtop select{width:auto;padding-top:6px;padding-bottom:6px}
+.tagtop button{padding:6px 12px}
+#status{font-size:12px;color:var(--muted)}
+.tags{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:max-content;justify-items:start;gap:6px;
+  overflow-x:auto;overflow-y:hidden;padding-bottom:6px;overscroll-behavior:contain;min-height:64px}
+.tag{border:1px solid var(--line2);border-radius:999px;padding:2px 11px;font-size:12px;cursor:pointer;user-select:none;white-space:nowrap;
+  transition:background .2s,border-color .2s,color .2s,transform .14s var(--ease)}
+.tag b{color:var(--muted);font-weight:400;margin-left:6px;transition:color .2s}
+.tag:hover{border-color:var(--line3)}
+.tag:active{transform:scale(.94)}
+.tag.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.tag.on b{color:var(--on-muted)}
+.tags .hint{align-self:center}
+
+/* grid */
+.layout{flex:1;min-height:0;padding:10px 14px 14px;display:flex}
+main{flex:1;min-width:0;overflow-y:auto;border:1px solid var(--line);border-radius:var(--r);padding:14px;
+  overscroll-behavior:contain;scroll-behavior:smooth;will-change:scroll-position}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;
+  transition:border-color .2s;animation:in .28s var(--ease);content-visibility:auto;contain-intrinsic-size:auto calc(var(--w) + 130px)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card:hover,.card:focus-within{border-color:var(--card-hover)}
+.card.hidden{display:none}
+
+.card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:var(--img-bg);cursor:zoom-in;display:block;border-bottom:1px solid var(--line);transition:opacity .2s}
+.card img:hover{opacity:.88}
+.meta{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px;color:var(--muted)}
+.meta .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .cnt{border:1px solid var(--line);border-radius:999px;padding:0 7px;font-size:11px}
+.meta .x{padding:0 6px;border:0;background:none;color:var(--muted);font-size:15px;line-height:1.4}
+.meta .x:hover{color:var(--danger);background:none}
+.tbox{display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;min-height:96px;padding:8px 10px;background:var(--field);border-top:1px solid var(--line);cursor:text;flex:1}
+.tbox:focus-within{background:var(--tbox-focus)}
+.chip{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--line2);border-radius:999px;padding:1px 3px 1px 10px;font-size:12px;line-height:1.5;
+  transition:border-color .18s,background .18s;animation:in .2s var(--ease)}
+.chip:hover{border-color:var(--hline)}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button.cx{border:0;background:none;padding:0 6px;margin-left:2px;border-radius:999px;color:var(--muted);font-size:13px;line-height:1.5;cursor:pointer}
+.chip button.cx:hover{color:var(--danger);background:var(--dbg)}
+.chip button.cx:active{transform:scale(.85)}
+.tbox input.add{flex:1 1 90px;min-width:90px;width:auto;border:0;background:transparent;padding:2px 4px;font-size:12px;border-radius:0;box-shadow:none}
+.tbox input.add:focus{border:0}
+.empty{color:var(--muted);text-align:center;padding:90px 20px;border:1px dashed var(--line2);border-radius:var(--r)}
+
+/* overlays */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--toast-bg);border:1px solid var(--line2);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease);z-index:60;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#prog{display:none;position:fixed;left:0;right:0;top:0;height:2px;z-index:70;background:var(--prog-bg)}
+#prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+#lb{position:fixed;inset:0;background:var(--lb-bg);display:flex;align-items:center;justify-content:center;z-index:50;cursor:zoom-out;opacity:0;pointer-events:none;transition:opacity .22s}
+#lb.show{opacity:1;pointer-events:auto}
+#lb img{max-width:95vw;max-height:95vh;border:1px solid var(--line);border-radius:8px;transform:scale(.97);transition:transform .25s var(--ease)}
+#lb.show img{transform:none}
+#drop{position:fixed;inset:10px;background:var(--glow2);border:2px dashed var(--accent);border-radius:16px;display:none;z-index:55;align-items:center;justify-content:center;font-size:22px;pointer-events:none}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* autotag */
+.autotag{flex:0 0 min(480px,44%);min-width:0;display:flex;flex-direction:column;gap:8px;border-left:1px solid var(--line);padding-left:16px}
+.athead{display:flex;align-items:center;gap:10px;min-height:22px}
+.athead h3{margin:0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+#atStat{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field select.grow{flex:1;width:auto;border-left:0;min-width:0}
+.meta .x.at{font-size:13px}
+.meta .x.at:hover{color:var(--accent)}
+#atDlg{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:14px;padding:0;width:min(580px,94vw);max-height:90vh}
+#atDlg::backdrop{background:var(--backdrop)}
+.dlg{padding:16px 18px;display:flex;flex-direction:column;gap:14px;overflow:auto;max-height:88vh}
+.dlgh{display:flex;align-items:center;justify-content:space-between}
+.dlgh b{font-size:15px;font-weight:600}
+.dsec{display:flex;flex-direction:column;gap:9px;padding-top:12px;border-top:1px solid var(--line)}
+.dsec h4{margin:0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g2 label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.chk input{width:auto;accent-color:var(--accent);margin:0}
+.dlg a{color:var(--text);text-decoration:underline;text-decoration-color:var(--ul)}
+.dlg a:hover{text-decoration-color:var(--text)}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap}
+.dlg .hint{line-height:1.5}
+.dlg textarea{width:100%;min-height:64px;resize:vertical;background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.dlg textarea:focus{outline:none;border-color:var(--line3)}
+
+/* phone: page scrolls as a whole */
+@media(max-width:800px){
+  body{height:auto;min-height:100dvh;overflow:auto}
+  header{position:sticky;top:0;background:var(--bg);z-index:10}
+  #btnFolder,#btnDir,#sizeLbl{display:none}
+  header h1 span{display:none}
+  .tools,.tagbar{margin-left:8px;margin-right:8px;padding-left:0;padding-right:0}
+  .tools{padding:10px 8px 0}.tagbar{padding:10px 12px}
+  .tool,.tool.grow,.tool.slim{flex:1 1 100%}
+  .tagbar{flex-direction:column;gap:8px}
+  .tagside{flex-direction:row;justify-content:flex-end;padding-top:0}
+  .autotag{flex:none;border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}
+  #atDlg .g2{grid-template-columns:1fr}
+  .layout{padding:10px 8px 14px;display:block}
+  main{overflow:visible;padding:10px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+}
+</style>
+</head>
+<body>
+<div id="prog"><i></i></div>
+
+<header>
+  <h1>Dataset Tagger</h1>
+  <button class="primary" id="btnOpen">Открыть (zip archive)</button>
+  <button id="btnFolder">Папка</button>
+  <span class="spacer"></span>
+  <label class="hl"><span>Выбор темы</span><select id="themeSel" class="hs" title="Тема" aria-label="Тема"><option value="black">Чёрная</option><option value="white">Белая</option><option value="gray">Серая</option></select></label>
+  <label class="hl"><span>Выбрать язык</span><select id="langSel" class="hs" title="Язык" aria-label="Язык"></select></label>
+  <button id="btnZip" class="primary">Экспорт ZIP</button>
+  <button id="btnDir">В папку</button>
+  <button id="btnClear" class="danger">Очистить</button>
+  <input type="file" id="fileIn" accept="image/*,.txt,.zip,application/zip" multiple hidden>
+  <input type="file" id="folderIn" webkitdirectory multiple hidden>
+</header>
+
+<div class="tools">
+  <div class="tool" title="Тег ставится первым у всех картинок. Если уже есть — переносится в начало.">
+    <h3>Тег-активатор</h3>
+    <div class="field">
+      <input type="text" id="actTag" placeholder="например: mychar_style">
+      <button class="primary" id="btnAct">Всем в начало</button>
+    </div>
+  </div>
+
+  <div class="tool">
+    <h3>Добавить тег ко всем</h3>
+    <div class="field" id="addField">
+      <input type="text" id="addTag" placeholder="тег или несколько через запятую" list="tagList">
+      <select id="addPos"><option value="end">В конец</option><option value="start">В начало</option><option value="after">После тега…</option></select>
+      <input type="text" id="addAfter" placeholder="после какого тега" list="tagList">
+      <button id="btnAdd">Добавить</button>
+    </div>
+  </div>
+
+  <div class="tool grow">
+    <h3>Заменить тег</h3>
+    <div class="line">
+      <div class="field">
+        <input type="text" id="repFrom" placeholder="какой заменить" list="tagList">
+        <span class="sep">→</span>
+        <input type="text" id="repTo" placeholder="на какой" list="tagList">
+        <button class="primary" id="btnRep">Заменить</button>
+      </div>
+      <button class="danger" id="btnDel" title="Удалить тег из «какой заменить» у всех картинок">Удалить везде</button>
+    </div>
+  </div>
+
+  <div class="tool slim" title="Нумерация файлов при экспорте: 000.png + 000.txt, 001.png + 001.txt…">
+    <h3>Нумерация (при экспорте)</h3>
+    <div class="line">
+      <div class="field mini"><span class="pre">С</span><input type="number" id="startNum" value="0" min="0"></div>
+      <div class="field mini"><span class="pre">Цифр</span><input type="number" id="digits" value="3" min="1" max="8"></div>
+    </div>
+  </div>
+</div>
+
+<div class="tagbar">
+ <div class="tagmain">
+  <div class="tagtop">
+    <h3>Теги · <span id="tagTotal">0</span></h3>
+    <div class="field"><input type="search" id="tagSearch" placeholder="Поиск тега…"></div>
+    <select id="sort"><option value="count">По частоте</option><option value="alpha">По алфавиту</option></select>
+    <select id="mode"><option value="and">Все выбранные (И)</option><option value="or">Любой (ИЛИ)</option></select>
+    <button id="btnReset">Сбросить</button>
+  </div>
+  <div class="tags" id="tagBox"></div>
+ </div>
+ <div class="autotag">
+  <div class="athead"><h3>Автотеггинг</h3><span id="atStat"></span></div>
+  <div class="line">
+    <div class="field"><select id="atModel" class="grow" title="Модель тегера. ↓ — ещё не скачана, ✓ — уже в кэше браузера"></select></div>
+    <button id="atFile" title="Загрузить свою модель: model.onnx + selected_tags.csv">Файл…</button>
+    <button id="atOpen" title="Пороги, режим, источники моделей">Настройки</button>
+  </div>
+  <div class="line">
+    <div class="field">
+      <span class="pre">Игнор</span>
+      <input type="text" id="atIgnore" placeholder="не добавлять: watermark, *background, text…" spellcheck="false" title="Теги через запятую. Звёздочка — любое окончание/начало: *background, watermark*">
+      <button class="primary" id="atRun" title="Проставить теги выбранной моделью (область — в настройках)">Тегнуть</button>
+    </div>
+  </div>
+ </div>
+ <div class="tagside">
+  <span id="status"></span>
+  <label class="size" id="sizeLbl" title="Размер превью">
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.2" fill="currentColor"/></svg>
+    <input class="slider" type="range" id="size" min="140" max="520" value="220" aria-label="Размер превью">
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="currentColor"/></svg>
+  </label>
+ </div>
+</div>
+
+<div class="layout">
+  <main id="main">
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty">Перетащи сюда изображения, .txt с тегами или ZIP-архив<br>или нажми «Открыть»</div>
+  </main>
+</div>
+
+<input type="file" id="atFileIn" accept=".onnx,.csv" multiple hidden>
+<dialog id="atDlg">
+ <div class="dlg">
+  <div class="dlgh"><b>Настройки автотеггинга</b><button id="atClose" title="Закрыть">✕</button></div>
+
+  <div class="dsec" style="border-top:0;padding-top:0">
+    <h4>Пороги и вывод</h4>
+    <div class="g2">
+      <label>Порог обычных тегов<input type="number" id="atGen" min="0.01" max="0.99" step="0.01"></label>
+      <label>Порог персонажей<input type="number" id="atChr" min="0.01" max="0.99" step="0.01"></label>
+      <label>Макс. тегов на картинку (0 — без лимита)<input type="number" id="atMax" min="0" max="500" step="1"></label>
+      <label>Область<select id="atScope">
+        <option value="all">Все изображения</option>
+        <option value="visible">Только показанные (по фильтру)</option>
+        <option value="empty">Только без тегов</option>
+      </select></label>
+      <label>Режим<select id="atMode">
+        <option value="append">Добавить к существующим</option>
+        <option value="replace">Заменить (активатор остаётся)</option>
+      </select></label>
+      <label>Вычисления<select id="atBackend">
+        <option value="auto">Авто (GPU, если не выйдет — CPU)</option>
+        <option value="gpu">Только GPU (WebGPU)</option>
+        <option value="wasm">Только CPU (WASM)</option>
+      </select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="atSpaces"> Пробелы вместо «_» (long_hair → long hair)</label>
+    <label class="chk"><input type="checkbox" id="atEsc"> Экранировать скобки: name_(series) → name \(series\)</label>
+    <label class="chk"><input type="checkbox" id="atChars"> Добавлять теги персонажей</label>
+    <label class="chk"><input type="checkbox" id="atRating"> Добавлять рейтинг (general / sensitive / questionable / explicit)</label>
+  </div>
+
+  <div class="dsec">
+    <h4>Игнорируемые теги</h4>
+    <div class="hint" data-h="ignore">Эти теги автотеггер не добавит. Через запятую, регистр не важен, «_» = пробел. Маска со звёздочкой: <code>*background</code>, <code>watermark*</code>, <code>*hair*</code>. Уже стоящие теги не удаляются.</div>
+    <textarea id="atIgnoreBig" spellcheck="false" placeholder="watermark, signature, *background, text…"></textarea>
+    <div class="row"><button id="atIgnSel" title="Добавить в игнор теги, выбранные в панели тегов">+ выбранные в панели тегов</button><button id="atIgnClr">Очистить</button></div>
+  </div>
+
+  <div class="dsec">
+    <h4>Модель</h4>
+    <div class="hint">Всё считается локально в браузере, картинки никуда не отправляются. Модель wd-v1-4-convnext-tagger-v2 (SmilingWolf) скачивается с Hugging Face один раз и хранится в кэше браузера. ↓ — не скачана, ✓ — в кэше.</div>
+    <div class="row">
+      <button id="atDl">Скачать выбранную</button>
+      <button id="atSaveDisk">Сохранить на диск</button>
+      <button id="atDel" class="danger">Удалить из кэша</button>
+    </div>
+    <div class="hint" data-h="manual">Скачать вручную: <span id="atLinks"></span><br>Положи <b>model.onnx</b> и <b>selected_tags.csv</b> из репозитория через кнопку «Файл…» — подойдёт и любая другая модель в формате WD14 (вход 448×448 NHWC, вывод — вероятности по списку тегов из csv).</div>
+  </div>
+ </div>
+</dialog>
+<datalist id="tagList"></datalist>
+<div id="lb"><img alt=""></div>
+<div id="drop">Отпусти файлы</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+/* ---------- i18n (ключ = русский оригинал; порядок: en, zh, es, fr, de, ja) ---------- */
+const LANGS=[['en','English'],['zh','中文'],['es','Español'],['fr','Français'],['de','Deutsch'],['ja','日本語'],['ru','Русский']];
+const IDX={en:0,zh:1,es:2,fr:3,de:4,ja:5};
+const THEMES={black:'#000000',white:'#ffffff',gray:'#2b2b2b'};
+let LANG='ru';
+try{const s=localStorage.getItem('dt_lang');if(s==='ru'||s in IDX)LANG=s}catch{}
+const TR={
+'Открыть (zip archive)':['Open (zip archive)','打开（zip 压缩包）','Abrir (archivo zip)','Ouvrir (archive zip)','Öffnen (ZIP-Archiv)','開く（zip アーカイブ）'],
+'Папка':['Folder','文件夹','Carpeta','Dossier','Ordner','フォルダ'],
+'Экспорт ZIP':['Export ZIP','导出 ZIP','Exportar ZIP','Exporter en ZIP','ZIP exportieren','ZIP を書き出し'],
+'В папку':['To folder','导出到文件夹','A carpeta','Vers un dossier','In Ordner','フォルダへ'],
+'Очистить':['Clear','清空','Limpiar','Effacer','Leeren','クリア'],
+'Выбор темы':['Choose theme','选择主题','Elegir tema','Choisir le thème','Design wählen','テーマ選択'],
+'Выбрать язык':['Choose language','选择语言','Elegir idioma','Choisir la langue','Sprache wählen','言語を選択'],
+'Тема':['Theme','主题','Tema','Thème','Design','テーマ'],
+'Язык':['Language','语言','Idioma','Langue','Sprache','言語'],
+'Чёрная':['Black','黑色','Negro','Noir','Schwarz','ブラック'],
+'Белая':['White','白色','Blanco','Blanc','Weiß','ホワイト'],
+'Серая':['Gray','灰色','Gris','Gris','Grau','グレー'],
+'Тег ставится первым у всех картинок. Если уже есть — переносится в начало.':['The tag is placed first on every image. If it already exists, it is moved to the start.','该标签会放在所有图片的最前面；若已存在则移到开头。','La etiqueta se coloca primero en todas las imágenes. Si ya existe, se mueve al principio.','L’étiquette est placée en premier sur toutes les images. Si elle existe déjà, elle est déplacée au début.','Der Tag steht bei allen Bildern an erster Stelle. Ist er schon vorhanden, wird er an den Anfang verschoben.','タグをすべての画像の先頭に置きます。すでにある場合は先頭に移動します。'],
+'Тег-активатор':['Trigger tag','触发标签','Etiqueta activadora','Tag d’activation','Aktivator-Tag','トリガータグ'],
+'например: mychar_style':['e.g. mychar_style','例如：mychar_style','p. ej.: mychar_style','par ex. : mychar_style','z. B.: mychar_style','例: mychar_style'],
+'Всем в начало':['Add to all (first)','全部置于开头','Al inicio de todas','En tête de toutes','Bei allen an den Anfang','全てに先頭追加'],
+'Добавить тег ко всем':['Add tag to all','为所有图片添加标签','Añadir etiqueta a todas','Ajouter une étiquette à toutes','Tag bei allen hinzufügen','全てにタグを追加'],
+'тег или несколько через запятую':['tag or several, comma-separated','一个或多个标签，用逗号分隔','una o varias etiquetas, separadas por comas','une ou plusieurs étiquettes, séparées par des virgules','ein oder mehrere Tags, kommagetrennt','タグ（カンマ区切りで複数可）'],
+'В конец':['To end','添加到末尾','Al final','À la fin','Ans Ende','末尾へ'],
+'В начало':['To start','添加到开头','Al inicio','Au début','An den Anfang','先頭へ'],
+'После тега…':['After tag…','添加到某标签之后…','Después de la etiqueta…','Après l’étiquette…','Nach Tag…','指定タグの後…'],
+'после какого тега':['after which tag','在哪个标签之后','después de qué etiqueta','après quelle étiquette','nach welchem Tag','どのタグの後か'],
+'Добавить':['Add','添加','Añadir','Ajouter','Hinzufügen','追加'],
+'Заменить тег':['Replace tag','替换标签','Reemplazar etiqueta','Remplacer une étiquette','Tag ersetzen','タグを置換'],
+'какой заменить':['tag to replace','要替换的标签','etiqueta a reemplazar','étiquette à remplacer','zu ersetzender Tag','置換元'],
+'на какой':['with','替换为','por cuál','par laquelle','durch welchen','置換先'],
+'Заменить':['Replace','替换','Reemplazar','Remplacer','Ersetzen','置換'],
+'Удалить везде':['Delete everywhere','全部删除','Eliminar en todas','Supprimer partout','Überall löschen','全て削除'],
+'Удалить тег из «какой заменить» у всех картинок':['Delete the “tag to replace” from all images','从所有图片中删除“要替换的标签”','Elimina la etiqueta de «etiqueta a reemplazar» en todas las imágenes','Supprime l’étiquette du champ « étiquette à remplacer » de toutes les images','Löscht den Tag aus „zu ersetzender Tag“ bei allen Bildern','全画像から「置換元」のタグを削除します'],
+'Нумерация файлов при экспорте: 000.png + 000.txt, 001.png + 001.txt…':['File numbering on export: 000.png + 000.txt, 001.png + 001.txt…','导出时的文件编号：000.png + 000.txt、001.png + 001.txt…','Numeración al exportar: 000.png + 000.txt, 001.png + 001.txt…','Numérotation à l’export : 000.png + 000.txt, 001.png + 001.txt…','Nummerierung beim Export: 000.png + 000.txt, 001.png + 001.txt…','書き出し時の連番: 000.png + 000.txt、001.png + 001.txt…'],
+'Нумерация (при экспорте)':['Numbering (on export)','编号（导出时）','Numeración (al exportar)','Numérotation (à l’export)','Nummerierung (beim Export)','連番（書き出し時）'],
+'С':['From','从','Desde','De','Ab','開始'],
+'Цифр':['Digits','位数','Dígitos','Chiffres','Stellen','桁数'],
+'Теги ·':['Tags ·','标签 ·','Etiquetas ·','Étiquettes ·','Tags ·','タグ ·'],
+'Поиск тега…':['Search tag…','搜索标签…','Buscar etiqueta…','Rechercher…','Tag suchen…','タグを検索…'],
+'По частоте':['By frequency','按频率','Por frecuencia','Par fréquence','Nach Häufigkeit','頻度順'],
+'По алфавиту':['Alphabetical','按字母','Alfabético','Alphabétique','Alphabetisch','アルファベット順'],
+'Все выбранные (И)':['All selected (AND)','全部选中（且）','Todas las elegidas (Y)','Toutes les sélectionnées (ET)','Alle gewählten (UND)','選択すべて（AND）'],
+'Любой (ИЛИ)':['Any (OR)','任一（或）','Cualquiera (O)','N’importe laquelle (OU)','Beliebig (ODER)','いずれか（OR）'],
+'Сбросить':['Reset','重置','Restablecer','Réinitialiser','Zurücksetzen','リセット'],
+'Автотеггинг':['Auto-tagging','自动打标','Etiquetado automático','Étiquetage auto','Auto-Tagging','自動タグ付け'],
+'Модель тегера. ↓ — ещё не скачана, ✓ — уже в кэше браузера':['Tagger model. ↓ — not downloaded yet, ✓ — already in browser cache','打标模型。↓ 表示尚未下载，✓ 表示已在浏览器缓存中','Modelo de etiquetado. ↓ — aún no descargado, ✓ — ya en la caché del navegador','Modèle d’étiquetage. ↓ — pas encore téléchargé, ✓ — déjà dans le cache du navigateur','Tagger-Modell. ↓ — noch nicht geladen, ✓ — bereits im Browser-Cache','タグ付けモデル。↓ は未ダウンロード、✓ はブラウザのキャッシュ済み'],
+'Файл…':['File…','文件…','Archivo…','Fichier…','Datei…','ファイル…'],
+'Загрузить свою модель: model.onnx + selected_tags.csv':['Load your own model: model.onnx + selected_tags.csv','加载自己的模型：model.onnx + selected_tags.csv','Cargar tu propio modelo: model.onnx + selected_tags.csv','Charger votre propre modèle : model.onnx + selected_tags.csv','Eigenes Modell laden: model.onnx + selected_tags.csv','独自モデルを読み込む: model.onnx + selected_tags.csv'],
+'Настройки':['Settings','设置','Ajustes','Réglages','Einstellungen','設定'],
+'Пороги, режим, источники моделей':['Thresholds, mode, model sources','阈值、模式、模型来源','Umbrales, modo, fuentes de modelos','Seuils, mode, sources des modèles','Schwellenwerte, Modus, Modellquellen','しきい値、モード、モデルの入手先'],
+'Игнор':['Ignore','忽略','Ignorar','Ignorer','Ignorieren','除外'],
+'не добавлять: watermark, *background, text…':['do not add: watermark, *background, text…','不添加：watermark, *background, text…','no añadir: watermark, *background, text…','ne pas ajouter : watermark, *background, text…','nicht hinzufügen: watermark, *background, text…','追加しない: watermark, *background, text…'],
+'Теги через запятую. Звёздочка — любое окончание/начало: *background, watermark*':['Comma-separated tags. An asterisk matches any start/end: *background, watermark*','用逗号分隔的标签。星号表示任意开头/结尾：*background, watermark*','Etiquetas separadas por comas. El asterisco es un comodín: *background, watermark*','Étiquettes séparées par des virgules. L’astérisque remplace un début/une fin : *background, watermark*','Tags kommagetrennt. Stern = beliebiger Anfang/Ende: *background, watermark*','カンマ区切りのタグ。アスタリスクは前方/後方一致: *background, watermark*'],
+'Тегнуть':['Tag','打标','Etiquetar','Étiqueter','Taggen','タグ付け'],
+'Проставить теги выбранной моделью (область — в настройках)':['Tag images with the selected model (scope is in settings)','用所选模型打标（范围在设置中）','Etiquetar con el modelo elegido (el alcance está en ajustes)','Étiqueter avec le modèle choisi (portée dans les réglages)','Mit dem gewählten Modell taggen (Bereich in den Einstellungen)','選択したモデルでタグ付け（対象範囲は設定で指定）'],
+'Размер превью':['Preview size','预览大小','Tamaño de la vista previa','Taille des aperçus','Vorschaugröße','プレビューサイズ'],
+'Перетащи сюда изображения, .txt с тегами или ZIP-архив':['Drop images, .txt tag files or a ZIP archive here','将图片、带标签的 .txt 或 ZIP 压缩包拖到这里','Arrastra aquí imágenes, .txt con etiquetas o un archivo ZIP','Déposez ici des images, des .txt d’étiquettes ou une archive ZIP','Bilder, .txt mit Tags oder ein ZIP-Archiv hierher ziehen','画像、タグの .txt、または ZIP をここにドロップ'],
+'или нажми «Открыть»':['or click “Open”','或点击“打开”','o pulsa «Abrir»','ou cliquez sur « Ouvrir »','oder auf „Öffnen“ klicken','または「開く」をクリック'],
+'Отпусти файлы':['Release to drop files','松开以添加文件','Suelta los archivos','Relâchez les fichiers','Dateien loslassen','ファイルを離してください'],
+'Настройки автотеггинга':['Auto-tagging settings','自动打标设置','Ajustes de etiquetado automático','Réglages d’étiquetage auto','Auto-Tagging-Einstellungen','自動タグ付けの設定'],
+'Закрыть':['Close','关闭','Cerrar','Fermer','Schließen','閉じる'],
+'Пороги и вывод':['Thresholds and output','阈值与输出','Umbrales y salida','Seuils et sortie','Schwellenwerte und Ausgabe','しきい値と出力'],
+'Порог обычных тегов':['General tag threshold','普通标签阈值','Umbral de etiquetas generales','Seuil des étiquettes générales','Schwellenwert allgemeiner Tags','一般タグのしきい値'],
+'Порог персонажей':['Character threshold','角色阈值','Umbral de personajes','Seuil des personnages','Schwellenwert Charaktere','キャラクターのしきい値'],
+'Макс. тегов на картинку (0 — без лимита)':['Max tags per image (0 = no limit)','每张图最多标签数（0 为不限）','Máx. etiquetas por imagen (0 = sin límite)','Max. d’étiquettes par image (0 = sans limite)','Max. Tags pro Bild (0 = unbegrenzt)','1画像あたりの最大タグ数（0 で無制限）'],
+'Область':['Scope','范围','Alcance','Portée','Bereich','対象範囲'],
+'Все изображения':['All images','所有图片','Todas las imágenes','Toutes les images','Alle Bilder','すべての画像'],
+'Только показанные (по фильтру)':['Only shown (by filter)','仅显示的（按筛选）','Solo las mostradas (por filtro)','Seulement les affichées (filtre)','Nur angezeigte (nach Filter)','表示中のみ（フィルタ適用）'],
+'Только без тегов':['Only untagged','仅无标签的','Solo sin etiquetas','Seulement sans étiquettes','Nur ohne Tags','タグなしのみ'],
+'Режим':['Mode','模式','Modo','Mode','Modus','モード'],
+'Добавить к существующим':['Append to existing','追加到现有标签','Añadir a las existentes','Ajouter aux existantes','Zu vorhandenen hinzufügen','既存に追加'],
+'Заменить (активатор остаётся)':['Replace (trigger tag stays)','替换（保留触发标签）','Reemplazar (la activadora se mantiene)','Remplacer (le tag d’activation reste)','Ersetzen (Aktivator bleibt)','置換（トリガータグは残す）'],
+'Вычисления':['Compute','计算方式','Cómputo','Calcul','Berechnung','演算'],
+'Авто (GPU, если не выйдет — CPU)':['Auto (GPU, falls back to CPU)','自动（优先 GPU，失败则用 CPU）','Auto (GPU; si falla, CPU)','Auto (GPU, sinon CPU)','Auto (GPU, sonst CPU)','自動（GPU、失敗時は CPU）'],
+'Только GPU (WebGPU)':['GPU only (WebGPU)','仅 GPU（WebGPU）','Solo GPU (WebGPU)','GPU seul (WebGPU)','Nur GPU (WebGPU)','GPU のみ（WebGPU）'],
+'Только CPU (WASM)':['CPU only (WASM)','仅 CPU（WASM）','Solo CPU (WASM)','CPU seul (WASM)','Nur CPU (WASM)','CPU のみ（WASM）'],
+'Пробелы вместо «_» (long_hair → long hair)':['Spaces instead of “_” (long_hair → long hair)','用空格代替“_”（long_hair → long hair）','Espacios en lugar de «_» (long_hair → long hair)','Espaces au lieu de « _ » (long_hair → long hair)','Leerzeichen statt „_“ (long_hair → long hair)','「_」の代わりにスペース（long_hair → long hair）'],
+'Экранировать скобки: name_(series) → name \\(series\\)':['Escape parentheses: name_(series) → name \\(series\\)','转义括号：name_(series) → name \\(series\\)','Escapar paréntesis: name_(series) → name \\(series\\)','Échapper les parenthèses : name_(series) → name \\(series\\)','Klammern maskieren: name_(series) → name \\(series\\)','括弧をエスケープ: name_(series) → name \\(series\\)'],
+'Добавлять теги персонажей':['Add character tags','添加角色标签','Añadir etiquetas de personajes','Ajouter les étiquettes de personnages','Charakter-Tags hinzufügen','キャラクタータグを追加'],
+'Добавлять рейтинг (general / sensitive / questionable / explicit)':['Add rating (general / sensitive / questionable / explicit)','添加分级（general / sensitive / questionable / explicit）','Añadir clasificación (general / sensitive / questionable / explicit)','Ajouter la classification (general / sensitive / questionable / explicit)','Rating hinzufügen (general / sensitive / questionable / explicit)','レーティングを追加（general / sensitive / questionable / explicit）'],
+'Игнорируемые теги':['Ignored tags','忽略的标签','Etiquetas ignoradas','Étiquettes ignorées','Ignorierte Tags','除外タグ'],
+'+ выбранные в панели тегов':['+ selected in tag panel','+ 标签面板中选中的','+ elegidas en el panel','+ sélectionnées dans le panneau','+ im Tag-Panel gewählte','+ タグパネルの選択分'],
+'Добавить в игнор теги, выбранные в панели тегов':['Add tags selected in the tag panel to the ignore list','将标签面板中选中的标签加入忽略列表','Añade a ignoradas las etiquetas elegidas en el panel','Ajoute à la liste d’exclusion les étiquettes sélectionnées dans le panneau','Im Tag-Panel gewählte Tags zur Ignorierliste hinzufügen','タグパネルで選択したタグを除外リストに追加'],
+'Модель':['Model','模型','Modelo','Modèle','Modell','モデル'],
+'Всё считается локально в браузере, картинки никуда не отправляются. Модель wd-v1-4-convnext-tagger-v2 (SmilingWolf) скачивается с Hugging Face один раз и хранится в кэше браузера. ↓ — не скачана, ✓ — в кэше.':['Everything runs locally in the browser; images are never sent anywhere. The wd-v1-4-convnext-tagger-v2 model (SmilingWolf) is downloaded from Hugging Face once and kept in the browser cache. ↓ — not downloaded, ✓ — cached.','所有计算都在浏览器本地完成，图片不会上传到任何地方。模型 wd-v1-4-convnext-tagger-v2（SmilingWolf）只需从 Hugging Face 下载一次，并保存在浏览器缓存中。↓ 表示未下载，✓ 表示已缓存。','Todo se calcula localmente en el navegador; las imágenes no se envían a ningún sitio. El modelo wd-v1-4-convnext-tagger-v2 (SmilingWolf) se descarga una vez de Hugging Face y se guarda en la caché del navegador. ↓ — no descargado, ✓ — en caché.','Tout est calculé localement dans le navigateur ; les images ne sont envoyées nulle part. Le modèle wd-v1-4-convnext-tagger-v2 (SmilingWolf) est téléchargé une seule fois depuis Hugging Face et conservé dans le cache du navigateur. ↓ — non téléchargé, ✓ — en cache.','Alles wird lokal im Browser berechnet; Bilder werden nirgendwohin gesendet. Das Modell wd-v1-4-convnext-tagger-v2 (SmilingWolf) wird einmal von Hugging Face geladen und im Browser-Cache gespeichert. ↓ — nicht geladen, ✓ — im Cache.','すべてブラウザ内でローカルに処理され、画像はどこにも送信されません。モデル wd-v1-4-convnext-tagger-v2（SmilingWolf）は Hugging Face から一度だけダウンロードされ、ブラウザのキャッシュに保存されます。↓ は未ダウンロード、✓ はキャッシュ済み。'],
+'Скачать выбранную':['Download selected','下载所选模型','Descargar la elegida','Télécharger le modèle choisi','Auswahl herunterladen','選択を取得'],
+'Сохранить на диск':['Save to disk','保存到磁盘','Guardar en disco','Enregistrer sur le disque','Auf Festplatte speichern','ディスクに保存'],
+'Удалить из кэша':['Delete from cache','从缓存删除','Borrar de la caché','Supprimer du cache','Aus Cache löschen','キャッシュから削除'],
+'Количество тегов':['Tag count','标签数量','Número de etiquetas','Nombre d’étiquettes','Anzahl Tags','タグ数'],
+'Убрать из датасета':['Remove from dataset','从数据集中移除','Quitar del conjunto de datos','Retirer du jeu de données','Aus Datensatz entfernen','データセットから除去'],
+'Автотеги для этого изображения':['Auto-tags for this image','为此图片自动打标','Etiquetas automáticas para esta imagen','Étiquettes auto pour cette image','Auto-Tags für dieses Bild','この画像を自動タグ付け'],
+'+ тег':['+ tag','+ 标签','+ etiqueta','+ étiquette','+ Tag','+ タグ'],
+'Удалить тег':['Delete tag','删除标签','Eliminar etiqueta','Supprimer l’étiquette','Tag löschen','タグを削除'],
+'Распаковка ZIP…':['Unpacking ZIP…','正在解压 ZIP…','Descomprimiendo ZIP…','Décompression du ZIP…','ZIP wird entpackt…','ZIP を展開中…'],
+'Ошибка в «{}»: {}':['Error in “{0}”: {1}','“{0}”出错：{1}','Error en «{0}»: {1}','Erreur dans « {0} » : {1}','Fehler in „{0}“: {1}','「{0}」でエラー: {1}'],
+'Добавлено изображений: {}':['Images added: {0}','已添加图片：{0}','Imágenes añadidas: {0}','Images ajoutées : {0}','Bilder hinzugefügt: {0}','追加した画像: {0}'],
+', файлов тегов подхвачено: {}':[', tag files matched: {0}','，匹配到标签文件：{0}','; archivos de etiquetas asociados: {0}',' ; fichiers d’étiquettes associés : {0}',', Tag-Dateien zugeordnet: {0}','、タグファイルの対応: {0}'],
+'Подходящих файлов не найдено':['No suitable files found','未找到合适的文件','No se encontraron archivos adecuados','Aucun fichier approprié trouvé','Keine passenden Dateien gefunden','対応するファイルが見つかりません'],
+'Показано {} из {}':['Showing {0} of {1}','显示 {0} / {1}','Mostrando {0} de {1}','{0} affichées sur {1}','{0} von {1} angezeigt','{1} 件中 {0} 件を表示'],
+'Ничего не найдено':['Nothing found','未找到','Sin resultados','Aucun résultat','Nichts gefunden','見つかりません'],
+'Тегов пока нет':['No tags yet','暂无标签','Aún no hay etiquetas','Pas encore d’étiquettes','Noch keine Tags','タグはまだありません'],
+'Введи тег-активатор и добавь изображения':['Enter a trigger tag and add images','请输入触发标签并添加图片','Introduce la etiqueta activadora y añade imágenes','Saisissez un tag d’activation et ajoutez des images','Aktivator-Tag eingeben und Bilder hinzufügen','トリガータグを入力して画像を追加してください'],
+'Активатор добавлен в начало: {} шт.':['Trigger tag added to the start: {0}','已将触发标签添加到开头：{0} 张','Activadora añadida al inicio: {0}','Tag d’activation ajouté au début : {0}','Aktivator vorangestellt: {0}','先頭にトリガータグを追加: {0} 件'],
+'Введи тег и добавь изображения':['Enter a tag and add images','请输入标签并添加图片','Introduce una etiqueta y añade imágenes','Saisissez une étiquette et ajoutez des images','Tag eingeben und Bilder hinzufügen','タグを入力して画像を追加してください'],
+'Укажи, после какого тега вставлять':['Specify the tag to insert after','请指定插入在哪个标签之后','Indica después de qué etiqueta insertar','Indiquez après quelle étiquette insérer','Angeben, nach welchem Tag eingefügt werden soll','どのタグの後に挿入するか指定してください'],
+'Добавлено в {} изображений':['Added to {0} images','已添加到 {0} 张图片','Añadido en {0} imágenes','Ajouté à {0} images','Zu {0} Bildern hinzugefügt','{0} 枚に追加しました'],
+', пропущено (нет тега): {}':[', skipped (tag missing): {0}','，已跳过（无该标签）：{0}','; omitidas (sin la etiqueta): {0}',' ; ignorées (étiquette absente) : {0}',', übersprungen (Tag fehlt): {0}','、スキップ（タグなし）: {0}'],
+'Тег добавлен ко всем изображениям':['Tag added to all images','已为所有图片添加标签','Etiqueta añadida a todas las imágenes','Étiquette ajoutée à toutes les images','Tag bei allen Bildern hinzugefügt','全画像にタグを追加しました'],
+'Заполни оба поля':['Fill in both fields','请填写两个字段','Rellena ambos campos','Remplissez les deux champs','Beide Felder ausfüllen','両方の欄を入力してください'],
+'Заменено в {} изображениях':['Replaced in {0} images','已在 {0} 张图片中替换','Reemplazado en {0} imágenes','Remplacé dans {0} images','In {0} Bildern ersetzt','{0} 枚で置換しました'],
+'Такого тега нет':['No such tag','没有这个标签','No existe esa etiqueta','Cette étiquette n’existe pas','Kein solcher Tag','そのタグはありません'],
+'Укажи тег для удаления':['Specify a tag to delete','请指定要删除的标签','Indica la etiqueta a eliminar','Indiquez l’étiquette à supprimer','Zu löschenden Tag angeben','削除するタグを指定してください'],
+'Удалить тег «{}» из {} изображений?':['Delete tag “{0}” from {1} images?','从 {1} 张图片中删除标签“{0}”？','¿Eliminar la etiqueta «{0}» de {1} imágenes?','Supprimer l’étiquette « {0} » de {1} images ?','Tag „{0}“ aus {1} Bildern löschen?','{1} 枚から「{0}」を削除しますか？'],
+'Удалено из {} изображений':['Deleted from {0} images','已从 {0} 张图片中删除','Eliminado de {0} imágenes','Supprimé de {0} images','Aus {0} Bildern gelöscht','{0} 枚から削除しました'],
+'Не удалось конвертировать ':['Failed to convert ','无法转换 ','No se pudo convertir ','Échec de la conversion de ','Konvertierung fehlgeschlagen: ','変換に失敗: '],
+'Нет изображений':['No images','没有图片','No hay imágenes','Aucune image','Keine Bilder','画像がありません'],
+'Экспортировано: {} изображений':['Exported: {0} images','已导出：{0} 张图片','Exportadas: {0} imágenes','Exportées : {0} images','Exportiert: {0} Bilder','書き出し: {0} 枚'],
+'Ошибка: ':['Error: ','错误：','Error: ','Erreur : ','Fehler: ','エラー: '],
+'Браузер не поддерживает выбор папки — используй Экспорт ZIP (лучше Chrome/Edge)':['Your browser does not support folder selection — use Export ZIP (Chrome/Edge recommended)','浏览器不支持选择文件夹——请使用“导出 ZIP”（推荐 Chrome/Edge）','El navegador no admite elegir carpeta: usa Exportar ZIP (mejor Chrome/Edge)','Le navigateur ne permet pas de choisir un dossier : utilisez Exporter en ZIP (Chrome/Edge conseillés)','Der Browser unterstützt keine Ordnerauswahl – nutze ZIP exportieren (am besten Chrome/Edge)','このブラウザはフォルダ選択に対応していません。ZIP 書き出しを使ってください（Chrome/Edge 推奨）'],
+'Сохранено в папку: {} изображений':['Saved to folder: {0} images','已保存到文件夹：{0} 张图片','Guardadas en la carpeta: {0} imágenes','Enregistrées dans le dossier : {0} images','In Ordner gespeichert: {0} Bilder','フォルダに保存: {0} 枚'],
+'Убрать все изображения и теги из редактора?':['Remove all images and tags from the editor?','从编辑器中移除所有图片和标签？','¿Quitar todas las imágenes y etiquetas del editor?','Retirer toutes les images et étiquettes de l’éditeur ?','Alle Bilder und Tags aus dem Editor entfernen?','エディタからすべての画像とタグを除去しますか？'],
+'Модель не скачана — скачается при запуске':['Model not downloaded — it will download on run','模型未下载——运行时将自动下载','Modelo no descargado: se descargará al iniciar','Modèle non téléchargé — il le sera au lancement','Modell nicht geladen – wird beim Start geladen','モデル未ダウンロード（実行時にダウンロードされます）'],
+'Модель готова':['Model ready','模型已就绪','Modelo listo','Modèle prêt','Modell bereit','モデル準備完了'],
+'✓ Свой файл':['✓ Own file','✓ 自定义文件','✓ Archivo propio','✓ Fichier perso','✓ Eigene Datei','✓ 独自ファイル'],
+'свой файл не загружен — нажми «Файл…»':['own file not loaded — click “File…”','尚未加载自定义文件——请点击“文件…”','archivo propio no cargado: pulsa «Archivo…»','fichier perso non chargé — cliquez sur « Fichier… »','eigene Datei nicht geladen – auf „Datei…“ klicken','独自ファイルが未読み込みです。「ファイル…」を押してください'],
+'Модель «{}» ещё не скачана.\nСкачать с huggingface.co (сотни МБ и более) и сохранить в кэш браузера?':['Model “{0}” is not downloaded yet.\nDownload it from huggingface.co (hundreds of MB or more) and save it to the browser cache?','模型“{0}”尚未下载。\n是否从 huggingface.co 下载（数百 MB 或更大）并保存到浏览器缓存？','El modelo «{0}» aún no está descargado.\n¿Descargarlo de huggingface.co (cientos de MB o más) y guardarlo en la caché del navegador?','Le modèle « {0} » n’est pas encore téléchargé.\nLe télécharger depuis huggingface.co (des centaines de Mo ou plus) et l’enregistrer dans le cache du navigateur ?','Das Modell „{0}“ ist noch nicht geladen.\nVon huggingface.co herunterladen (mehrere hundert MB oder mehr) und im Browser-Cache speichern?','モデル「{0}」はまだダウンロードされていません。\nhuggingface.co からダウンロード（数百 MB 以上）してブラウザのキャッシュに保存しますか？'],
+'скачивание отменено':['download cancelled','下载已取消','descarga cancelada','téléchargement annulé','Download abgebrochen','ダウンロードを中止しました'],
+'Скачивание списка тегов…':['Downloading tag list…','正在下载标签列表…','Descargando la lista de etiquetas…','Téléchargement de la liste d’étiquettes…','Tag-Liste wird geladen…','タグ一覧をダウンロード中…'],
+'Скачивание модели: {}':['Downloading model: {0}','正在下载模型：{0}','Descargando modelo: {0}','Téléchargement du modèle : {0}','Modell wird geladen: {0}','モデルをダウンロード中: {0}'],
+' из {} ({}%)':[' of {0} ({1}%)','，共 {0}（{1}%）',' de {0} ({1}%)',' sur {0} ({1} %)',' von {0} ({1} %)',' / {0}（{1}%）'],
+' МБ':[' MB',' MB',' MB',' Mo',' MB',' MB'],
+' при скачивании':[' while downloading','（下载时）',' al descargar',' lors du téléchargement',' beim Download','（ダウンロード中）'],
+'Загрузка движка ONNX…':['Loading ONNX engine…','正在加载 ONNX 引擎…','Cargando el motor ONNX…','Chargement du moteur ONNX…','ONNX-Engine wird geladen…','ONNX エンジンを読み込み中…'],
+'Инициализация модели…':['Initializing model…','正在初始化模型…','Inicializando el modelo…','Initialisation du modèle…','Modell wird initialisiert…','モデルを初期化中…'],
+'Модель загружена · ':['Model loaded · ','模型已加载 · ','Modelo cargado · ','Modèle chargé · ','Modell geladen · ','モデル読み込み完了 · '],
+'WebGPU не сработал — переключаюсь на CPU (медленнее)':['WebGPU failed — switching to CPU (slower)','WebGPU 失败——切换到 CPU（较慢）','WebGPU falló: cambio a CPU (más lento)','WebGPU a échoué — passage au CPU (plus lent)','WebGPU fehlgeschlagen – wechsle zur CPU (langsamer)','WebGPU が失敗したため CPU に切り替えます（低速）'],
+'Теггинг уже выполняется':['Tagging is already running','打标正在进行中','El etiquetado ya está en curso','L’étiquetage est déjà en cours','Tagging läuft bereits','タグ付けはすでに実行中です'],
+'Нет изображений для теггинга (проверь «Область» в настройках)':['No images to tag (check “Scope” in settings)','没有可打标的图片（请检查设置中的“范围”）','No hay imágenes para etiquetar (revisa «Alcance» en ajustes)','Aucune image à étiqueter (vérifiez « Portée » dans les réglages)','Keine Bilder zum Taggen (prüfe „Bereich“ in den Einstellungen)','タグ付けする画像がありません（設定の「対象範囲」を確認）'],
+'Стоп':['Stop','停止','Detener','Arrêter','Stopp','停止'],
+'Теггинг: {} из {} · {}':['Tagging: {0} of {1} · {2}','打标：{0} / {1} · {2}','Etiquetando: {0} de {1} · {2}','Étiquetage : {0} sur {1} · {2}','Tagging: {0} von {1} · {2}','タグ付け: {1} 件中 {0} 件 · {2}'],
+'Остановлено. ':['Stopped. ','已停止。','Detenido. ','Arrêté. ','Gestoppt. ','停止しました。'],
+'Готово. ':['Done. ','完成。','Listo. ','Terminé. ','Fertig. ','完了。'],
+'Обработано: {}, тегов добавлено: {}, {} с':['Processed: {0}, tags added: {1}, {2} s','已处理：{0}，新增标签：{1}，用时 {2} 秒','Procesadas: {0}, etiquetas añadidas: {1}, {2} s','Traitées : {0}, étiquettes ajoutées : {1}, {2} s','Verarbeitet: {0}, Tags hinzugefügt: {1}, {2} s','処理: {0} 件、追加タグ: {1}、{2} 秒'],
+'Автотеггинг: ':['Auto-tagging: ','自动打标：','Etiquetado automático: ','Étiquetage auto : ','Auto-Tagging: ','自動タグ付け: '],
+'Останавливаю…':['Stopping…','正在停止…','Deteniendo…','Arrêt…','Wird gestoppt…','停止中…'],
+'Сначала выбери теги в панели тегов':['First select tags in the tag panel','请先在标签面板中选择标签','Primero elige etiquetas en el panel','Sélectionnez d’abord des étiquettes dans le panneau','Zuerst Tags im Tag-Panel auswählen','先にタグパネルでタグを選択してください'],
+'В игнор добавлено тегов: {}':['Tags added to ignore list: {0}','已加入忽略列表的标签：{0}','Etiquetas añadidas a ignoradas: {0}','Étiquettes ajoutées à l’exclusion : {0}','Zur Ignorierliste hinzugefügt: {0}','除外リストに追加したタグ: {0}'],
+'Модель скачана и сохранена в кэше':['Model downloaded and saved to cache','模型已下载并保存到缓存','Modelo descargado y guardado en la caché','Modèle téléchargé et enregistré dans le cache','Modell geladen und im Cache gespeichert','モデルをダウンロードしてキャッシュに保存しました'],
+'Эта модель не в кэше':['This model is not in the cache','该模型不在缓存中','Este modelo no está en la caché','Ce modèle n’est pas dans le cache','Dieses Modell ist nicht im Cache','このモデルはキャッシュにありません'],
+'Удалить модель из кэша браузера? При следующем запуске её придётся скачать заново.':['Delete the model from the browser cache? It will have to be downloaded again next time.','从浏览器缓存中删除该模型？下次运行时需要重新下载。','¿Borrar el modelo de la caché del navegador? Habrá que descargarlo de nuevo la próxima vez.','Supprimer le modèle du cache du navigateur ? Il faudra le retélécharger au prochain lancement.','Modell aus dem Browser-Cache löschen? Beim nächsten Start muss es erneut geladen werden.','ブラウザのキャッシュからモデルを削除しますか？次回は再ダウンロードが必要です。'],
+'Удалено из кэша':['Removed from cache','已从缓存删除','Borrado de la caché','Supprimé du cache','Aus dem Cache gelöscht','キャッシュから削除しました'],
+'Модель ещё не скачана':['Model not downloaded yet','模型尚未下载','El modelo aún no está descargado','Le modèle n’est pas encore téléchargé','Modell noch nicht geladen','モデルはまだダウンロードされていません'],
+'Выбери model.onnx и selected_tags.csv (можно оба сразу)':['Select model.onnx and selected_tags.csv (both at once is fine)','请选择 model.onnx 和 selected_tags.csv（可同时选择）','Elige model.onnx y selected_tags.csv (puedes ambos a la vez)','Choisissez model.onnx et selected_tags.csv (les deux à la fois est possible)','Wähle model.onnx und selected_tags.csv (auch beide zugleich)','model.onnx と selected_tags.csv を選択してください（同時選択可）'],
+'это не ZIP-архив':['not a ZIP archive','这不是 ZIP 压缩包','no es un archivo ZIP','ce n’est pas une archive ZIP','kein ZIP-Archiv','ZIP アーカイブではありません'],
+'ZIP64 не поддерживается':['ZIP64 is not supported','不支持 ZIP64','ZIP64 no es compatible','ZIP64 n’est pas pris en charge','ZIP64 wird nicht unterstützt','ZIP64 には対応していません'],
+'браузер не умеет распаковывать ZIP — используй свежий Chrome/Edge':['the browser cannot unpack ZIP — use a recent Chrome/Edge','浏览器无法解压 ZIP——请使用较新的 Chrome/Edge','el navegador no puede descomprimir ZIP: usa un Chrome/Edge reciente','le navigateur ne sait pas décompresser les ZIP — utilisez un Chrome/Edge récent','der Browser kann ZIP nicht entpacken – nutze ein aktuelles Chrome/Edge','このブラウザは ZIP を展開できません。最新の Chrome/Edge を使ってください'],
+'selected_tags.csv пустой':['selected_tags.csv is empty','selected_tags.csv 为空','selected_tags.csv está vacío','selected_tags.csv est vide','selected_tags.csv ist leer','selected_tags.csv が空です'],
+'в selected_tags.csv нет колонок name и category':['selected_tags.csv has no name and category columns','selected_tags.csv 中没有 name 和 category 列','selected_tags.csv no tiene las columnas name y category','selected_tags.csv n’a pas les colonnes name et category','selected_tags.csv hat keine Spalten name und category','selected_tags.csv に name と category の列がありません'],
+'не удалось загрузить ':['failed to load ','无法加载 ','no se pudo cargar ','impossible de charger ','konnte nicht geladen werden: ','読み込めませんでした: '],
+' (нужен интернет при первом запуске)':[' (internet is needed on first run)','（首次运行需要联网）',' (se necesita internet la primera vez)',' (connexion internet requise au premier lancement)',' (beim ersten Start ist Internet nötig)','（初回起動時はインターネット接続が必要です）'],
+'WebGPU недоступен в этом браузере — используй свежий Chrome/Edge или выбери «Авто»/«CPU»':['WebGPU is not available in this browser — use a recent Chrome/Edge or choose “Auto”/“CPU”','此浏览器不支持 WebGPU——请使用较新的 Chrome/Edge，或选择“自动”/“CPU”','WebGPU no está disponible en este navegador: usa un Chrome/Edge reciente o elige «Auto»/«CPU»','WebGPU n’est pas disponible dans ce navigateur — utilisez un Chrome/Edge récent ou choisissez « Auto »/« CPU »','WebGPU ist in diesem Browser nicht verfügbar – nutze ein aktuelles Chrome/Edge oder wähle „Auto“/„CPU“','このブラウザでは WebGPU が使えません。最新の Chrome/Edge を使うか「自動」/「CPU」を選んでください'],
+'не хватает файла .onnx':['the .onnx file is missing','缺少 .onnx 文件','falta el archivo .onnx','le fichier .onnx est manquant','.onnx-Datei fehlt','.onnx ファイルがありません'],
+'не хватает selected_tags.csv — список тегов модели':['selected_tags.csv is missing — the model’s tag list','缺少 selected_tags.csv（模型的标签列表）','falta selected_tags.csv, la lista de etiquetas del modelo','selected_tags.csv est manquant — la liste d’étiquettes du modèle','selected_tags.csv fehlt – die Tag-Liste des Modells','selected_tags.csv（モデルのタグ一覧）がありません'],
+'Свой файл загружен — можно тегать':['Own file loaded — ready to tag','自定义文件已加载——可以开始打标','Archivo propio cargado: ya puedes etiquetar','Fichier perso chargé — prêt à étiqueter','Eigene Datei geladen – bereit zum Taggen','独自ファイルを読み込みました。タグ付けできます']
+};
+// HTML-подсказки со вставками (порядок: ru, en, zh, es, fr, de, ja)
+const HT={
+ignore:['Эти теги автотеггер не добавит. Через запятую, регистр не важен, «_» = пробел. Маска со звёздочкой: <code>*background</code>, <code>watermark*</code>, <code>*hair*</code>. Уже стоящие теги не удаляются.',
+'The auto-tagger will not add these tags. Comma-separated, case-insensitive, “_” = space. Wildcards: <code>*background</code>, <code>watermark*</code>, <code>*hair*</code>. Tags already present are not removed.',
+'自动打标不会添加这些标签。用逗号分隔，不区分大小写，“_”等同于空格。通配符：<code>*background</code>、<code>watermark*</code>、<code>*hair*</code>。已有的标签不会被删除。',
+'El etiquetador automático no añadirá estas etiquetas. Separadas por comas, sin distinguir mayúsculas, «_» = espacio. Comodines: <code>*background</code>, <code>watermark*</code>, <code>*hair*</code>. Las etiquetas ya existentes no se eliminan.',
+'L’étiquetage auto n’ajoutera pas ces étiquettes. Séparées par des virgules, insensible à la casse, « _ » = espace. Jokers : <code>*background</code>, <code>watermark*</code>, <code>*hair*</code>. Les étiquettes déjà présentes ne sont pas supprimées.',
+'Diese Tags fügt das Auto-Tagging nicht hinzu. Kommagetrennt, Groß-/Kleinschreibung egal, „_“ = Leerzeichen. Platzhalter: <code>*background</code>, <code>watermark*</code>, <code>*hair*</code>. Vorhandene Tags werden nicht entfernt.',
+'自動タグ付けはこれらのタグを追加しません。カンマ区切り、大文字小文字は区別せず、「_」はスペースと同じ扱いです。ワイルドカード: <code>*background</code>、<code>watermark*</code>、<code>*hair*</code>。すでにあるタグは削除されません。'],
+manual:['Скачать вручную: <span id="atLinks"></span><br>Положи <b>model.onnx</b> и <b>selected_tags.csv</b> из репозитория через кнопку «Файл…» — подойдёт и любая другая модель в формате WD14 (вход 448×448 NHWC, вывод — вероятности по списку тегов из csv).',
+'Manual download: <span id="atLinks"></span><br>Select <b>model.onnx</b> and <b>selected_tags.csv</b> from the repository via the “File…” button — any other WD14-format model works too (448×448 NHWC input, output is probabilities for the tags listed in the csv).',
+'手动下载：<span id="atLinks"></span><br>通过“文件…”按钮选择仓库中的 <b>model.onnx</b> 和 <b>selected_tags.csv</b>——任何其他 WD14 格式的模型也可以（输入 448×448 NHWC，输出为 csv 中各标签的概率）。',
+'Descarga manual: <span id="atLinks"></span><br>Carga <b>model.onnx</b> y <b>selected_tags.csv</b> del repositorio con el botón «Archivo…»; sirve cualquier otro modelo en formato WD14 (entrada 448×448 NHWC, salida: probabilidades de las etiquetas del csv).',
+'Téléchargement manuel : <span id="atLinks"></span><br>Chargez <b>model.onnx</b> et <b>selected_tags.csv</b> du dépôt via le bouton « Fichier… » ; tout autre modèle au format WD14 convient (entrée 448×448 NHWC, sortie : probabilités des étiquettes du csv).',
+'Manueller Download: <span id="atLinks"></span><br>Wähle <b>model.onnx</b> und <b>selected_tags.csv</b> aus dem Repository über die Schaltfläche „Datei…“ – jedes andere Modell im WD14-Format funktioniert ebenfalls (Eingabe 448×448 NHWC, Ausgabe: Wahrscheinlichkeiten für die Tags aus der csv).',
+'手動ダウンロード: <span id="atLinks"></span><br>リポジトリの <b>model.onnx</b> と <b>selected_tags.csv</b> を「ファイル…」ボタンで読み込んでください。WD14 形式であれば他のモデルも使えます（入力 448×448 NHWC、出力は csv のタグ一覧に対する確率）。']
+};
+// tr — обычная строка; T — шаблонная (`...${x}...`)
+function tr(k){if(LANG==='ru')return k;const a=TR[k];return a?a[IDX[LANG]]:k}
+function T(s,...v){
+  if(LANG!=='ru'){const a=TR[s.join('{}')];if(a)return a[IDX[LANG]].replace(/\{(\d)\}/g,(_,i)=>v[i])}
+  return s.reduce((a,x,i)=>a+x+(i<v.length?v[i]:''),'');
+}
+const hasTR=k=>Object.prototype.hasOwnProperty.call(TR,k);
+function trText(){
+  const w=document.createTreeWalker(document.body,5,{acceptNode(n){
+    if(n.nodeType===1)return n.matches('#grid,#tagBox,#toast,#atModel,#tagList,#atStat,#status,script,style,[data-h]')?2:3;
+    return 1}});
+  const list=[];let n;while(n=w.nextNode())list.push(n);
+  for(const n of list){
+    let o=n._r;
+    if(o===undefined){const k=n.nodeValue.trim();if(!k||!hasTR(k)){n._r=null;continue}o=n._r=k}
+    if(o===null)continue;
+    const m=n.nodeValue.match(/^(\s*)[\s\S]*?(\s*)$/);
+    n.nodeValue=m[1]+tr(o)+m[2];
+  }
+}
+function trAttrs(root){
+  for(const e of root.querySelectorAll('[title],[placeholder],[aria-label]'))for(const a of ['title','placeholder','aria-label']){
+    const v=e.getAttribute(a);if(v==null)continue;
+    const r=e._r||(e._r={});let o=r[a];
+    if(o===undefined){if(!hasTR(v)){r[a]=null;continue}o=r[a]=v}
+    if(o!==null)e.setAttribute(a,tr(o));
+  }
+}
+function applyLang(){
+  document.documentElement.lang=LANG;
+  trText();trAttrs(document.body);
+  const i=LANG==='ru'?0:IDX[LANG]+1;
+  document.querySelectorAll('[data-h]').forEach(e=>{e.innerHTML=HT[e.dataset.h][i]});
+  fillLinks();
+  state.items.forEach(renderChips);
+  renderSidebar();applyFilter();atBusyUI(AT.busy);atRefreshModels();
+}
+function applyTheme(v){
+  if(!THEMES[v])v='black';
+  document.documentElement.dataset.theme=v;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[v];
+  $('#themeSel').value=v;
+  try{localStorage.setItem('dt_theme',v)}catch{}
+}
+function initI18n(){
+  let th='black';try{th=localStorage.getItem('dt_theme')||'black'}catch{}
+  applyTheme(th);
+  const ls=$('#langSel');
+  for(const [c,n] of LANGS)ls.add(new Option(n,c));
+  ls.value=LANG;
+  ls.onchange=()=>{LANG=ls.value;try{localStorage.setItem('dt_lang',LANG)}catch{}applyLang()};
+  $('#themeSel').onchange=e=>applyTheme(e.target.value);
+  applyLang();
+}
+
+const IMG_RE=/\.(png|jpe?g|webp|bmp|gif|avif|tiff?)$/i;
+const state={items:[],selected:new Set(),nextId:0};
+const baseName=n=>n.replace(/\.[^.]+$/,'');
+// убирает повторы (без учёта регистра), оставляет самый первый (старый) тег
+const dedupe=a=>{const seen=new Set(),out=[];for(const t of a){const k=t.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(t)}}return out};
+// все буквы тега — строчные (не только первая); теги-активаторы (из поля «Тег-активатор») не трогаем
+// любая серия пробельных символов внутри тега (пробелы, табы, неразрывные) -> один обычный пробел
+const sq=t=>t.replace(/\s+/g,' ').trim();
+const actKeys=()=>new Set($('#actTag').value.split(/[,\n]/).map(t=>sq(t).toLowerCase()).filter(Boolean));
+const normTags=a=>{const ak=actKeys();return a.map(t=>{t=sq(t);return ak.has(t.toLowerCase())?t:t.toLowerCase()})};
+const parseTags=s=>dedupe(s.split(/[,\n]/).map(sq).filter(Boolean));
+
+/* ---------- пробел в начале поля не пишется нигде (ввод, вставка, перетаскивание) — делегирование на document, работает и для полей, созданных позже ---------- */
+{
+  const isText=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&/^(text|search|url|tel|email|password)?$/i.test(el.type)));
+  document.addEventListener('beforeinput',e=>{
+    const el=e.target;if(!isText(el))return;
+    if(e.inputType==='insertText'&&e.data&&/^\s/.test(e.data)&&el.selectionStart===0)e.preventDefault();
+  },true);
+  document.addEventListener('input',e=>{
+    const el=e.target;if(!isText(el)||e.isComposing)return;
+    const m=/^\s+/.exec(el.value);if(!m)return;
+    const pos=el.selectionStart;
+    el.value=el.value.slice(m[0].length);
+    try{const p=Math.max(0,pos-m[0].length);el.setSelectionRange(p,p)}catch(_){}
+  },true);
+}
+
+/* ---------- UI helpers ---------- */
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800)}
+function setProgress(p){const b=$('#prog');b.style.display=p==null?'none':'block';if(p!=null)b.firstElementChild.style.width=(p*100)+'%'}
+function openLightbox(url){const lb=$('#lb');lb.firstElementChild.src=url;lb.classList.add('show')}
+$('#lb').onclick=()=>$('#lb').classList.remove('show');
+
+/* ---------- items ---------- */
+function createItem(file){
+  const it={id:state.nextId++,file,name:file.name,url:URL.createObjectURL(file),tags:[]};
+  const el=document.createElement('div');el.className='card';
+  const img=document.createElement('img');img.alt=file.name;img.onclick=()=>openLightbox(it.url);
+  const meta=document.createElement('div');meta.className='meta';
+  const nm=document.createElement('span');nm.className='nm';nm.textContent=file.name;nm.title=file.name;
+  const cnt=document.createElement('span');cnt.className='cnt';cnt.textContent='0';cnt.title='Количество тегов';
+  const x=document.createElement('button');x.className='x';x.textContent='✕';x.title='Убрать из датасета';
+  x.onclick=()=>removeItem(it);
+  const at=document.createElement('button');at.className='x at';at.textContent='✦';at.title='Автотеги для этого изображения';
+  at.onclick=()=>autotag([it]);
+  meta.append(nm,cnt,at,x);
+  const box=document.createElement('div');box.className='tbox';
+  const inp=document.createElement('input');inp.type='text';inp.className='add';inp.placeholder='+ тег';inp.spellcheck=false;
+  box.appendChild(inp);
+  box.addEventListener('click',e=>{if(e.target===box)inp.focus()});
+  // добавление тегов: Enter или запятая (вставка списка через запятую тоже работает)
+  const commit=list=>{
+    const add=list.map(t=>t.trim()).filter(Boolean);
+    if(add.length)setTags(it,[...it.tags,...add]),scheduleSidebar();
+  };
+  noDblSpace(inp);
+  inp.addEventListener('input',()=>{
+    if(!/[,\n]/.test(inp.value))return;
+    const parts=inp.value.split(/[,\n]/);inp.value=parts.pop();commit(parts);
+  });
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();const v=inp.value;inp.value='';commit([v])}
+  });
+  inp.addEventListener('blur',()=>{const v=inp.value;inp.value='';commit([v]);applyFilter()});
+  el.append(img,meta,box);
+  if(LANG!=='ru')trAttrs(el);
+  it.el=el;it.box=box;it.inp=inp;it.cnt=cnt;
+  queueThumb(it,img);
+  $('#grid').appendChild(el);
+  return it;
+}
+// рисует чипы тегов; у каждого справа крестик для удаления
+function renderChips(it){
+  it.box.querySelectorAll('.chip').forEach(c=>c.remove());
+  const frag=document.createDocumentFragment();
+  for(const t of it.tags){
+    const c=document.createElement('span');c.className='chip';
+    const s=document.createElement('span');s.textContent=t;s.title=t;
+    const x=document.createElement('button');x.className='cx';x.type='button';x.textContent='✕';x.title=tr('Удалить тег');
+    x.onclick=e=>{
+      e.stopPropagation();
+      setTags(it,it.tags.filter(v=>v!==t));
+      scheduleSidebar();
+    };
+    c.append(s,x);frag.appendChild(c);
+  }
+  it.box.insertBefore(frag,it.inp);
+}
+/* ---------- миниатюры: в сетке показываем уменьшенные копии, оригинал — только в лайтбоксе и при экспорте ---------- */
+const thumbQ=[];let thumbRun=0;
+function queueThumb(it,img){thumbQ.push({it,img});pumpThumbs()}
+function pumpThumbs(){
+  while(thumbRun<2&&thumbQ.length){
+    const {it,img}=thumbQ.shift();
+    if(it.dead)continue;
+    thumbRun++;
+    makeThumb(it.file)
+      .then(blob=>{if(it.dead)return;if(blob){it.turl=URL.createObjectURL(blob);img.src=it.turl}else img.src=it.url})
+      .catch(()=>{if(!it.dead)img.src=it.url})
+      .finally(()=>{thumbRun--;pumpThumbs()});
+  }
+}
+async function makeThumb(file){
+  const bmp=await createImageBitmap(file);
+  const M=640,k=Math.min(1,M/Math.max(bmp.width,bmp.height));
+  if(k===1){bmp.close&&bmp.close();return null}   // уже маленькая — берём как есть
+  const w=Math.max(1,Math.round(bmp.width*k)),h=Math.max(1,Math.round(bmp.height*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,w,h);
+  bmp.close&&bmp.close();
+  const blob=await new Promise(r=>c.toBlob(r,'image/webp',.88));
+  if(!blob)throw new Error('thumb');
+  return blob;
+}
+function setTags(it,tags){it.tags=dedupe(normTags(tags));renderChips(it);it.cnt.textContent=it.tags.length}
+function removeItem(it){
+  it.dead=true;URL.revokeObjectURL(it.url);if(it.turl)URL.revokeObjectURL(it.turl);it.el.remove();
+  state.items=state.items.filter(i=>i!==it);
+  renderSidebar();applyFilter();
+}
+/* ---------- ZIP reader (без библиотек; stored + deflate) ---------- */
+const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',avif:'image/avif',tif:'image/tiff',tiff:'image/tiff'};
+async function unzip(file){
+  const buf=new Uint8Array(await file.arrayBuffer());
+  const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+  let e=-1;
+  for(let i=buf.length-22;i>=Math.max(0,buf.length-22-65535);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error(tr('это не ZIP-архив'));
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  if(n===0xFFFF||p===0xFFFFFFFF)throw new Error(tr('ZIP64 не поддерживается'));
+  const out=[];
+  for(let k=0;k<n;k++){
+    if(p+46>buf.length||dv.getUint32(p,true)!==0x02014b50)break;
+    const flag=dv.getUint16(p+8,true),method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true);
+    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+    const nb=buf.subarray(p+46,p+46+nl);
+    p+=46+nl+xl+cl;
+    let name;
+    try{name=new TextDecoder('utf-8',{fatal:true}).decode(nb)}catch{name=new TextDecoder('ibm866').decode(nb)}
+    if(name.endsWith('/')||(flag&1))continue;
+    const base=name.split(/[\\/]/).pop();
+    if(!base||base.startsWith('.')||name.startsWith('__MACOSX/'))continue;
+    const isImg=IMG_RE.test(base);
+    if(!isImg&&!/\.txt$/i.test(base))continue;
+    const start=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true);
+    const raw=buf.subarray(start,start+csize);
+    let blob;
+    if(method===0)blob=new Blob([raw]);
+    else if(method===8){
+      if(typeof DecompressionStream==='undefined')throw new Error(tr('браузер не умеет распаковывать ZIP — используй свежий Chrome/Edge'));
+      blob=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    }else continue;
+    const ext=base.split('.').pop().toLowerCase();
+    out.push(new File([blob],base,{type:isImg?(MIME[ext]||''):'text/plain'}));
+  }
+  return out;
+}
+async function addFiles(list){
+  let files=[...list],zipErr='';
+  const zips=files.filter(f=>/\.zip$/i.test(f.name));
+  if(zips.length){
+    files=files.filter(f=>!zips.includes(f));
+    toast(tr('Распаковка ZIP…'));
+    for(const z of zips){
+      try{files.push(...await unzip(z))}
+      catch(err){console.error(err);zipErr=T`Ошибка в «${z.name}»: ${err.message}`}
+    }
+  }
+  const imgs=files.filter(f=>f.type.startsWith('image/')||IMG_RE.test(f.name));
+  const txts=files.filter(f=>/\.txt$/i.test(f.name));
+  // если активатор не задан, а у большинства файлов первый тег содержит заглавные буквы — это активатор:
+  // подставляем его в поле, чтобы регистр не потерялся
+  if(!$('#actTag').value.trim()&&txts.length>=2){
+    const cnt=new Map();let tot=0;
+    for(const f of txts){
+      const first=parseTags(await f.text())[0];
+      if(first){cnt.set(first,(cnt.get(first)||0)+1);tot++}
+    }
+    const top=[...cnt.entries()].sort((a,b)=>b[1]-a[1])[0];
+    if(top&&top[1]>=2&&top[1]>=tot*0.6&&top[0]!==top[0].toLowerCase()){
+      $('#actTag').value=top[0];saveAct();
+    }
+  }
+  imgs.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  for(const f of imgs)state.items.push(createItem(f));
+  const byBase=new Map();state.items.forEach(i=>byBase.set(baseName(i.name),i));
+  let matched=0;
+  for(const f of txts){
+    const it=byBase.get(baseName(f.name));
+    if(it){setTags(it,parseTags(await f.text()));matched++}
+  }
+  renderSidebar();applyFilter();
+  const msg=(imgs.length||matched)?T`Добавлено изображений: ${imgs.length}`+(txts.length?T`, файлов тегов подхвачено: ${matched}`:''):tr('Подходящих файлов не найдено');
+  toast(msg+(zipErr?'. '+zipErr:''));
+}
+
+/* ---------- filter + tag bar ---------- */
+function tagCounts(){const m=new Map();for(const it of state.items)for(const t of it.tags)m.set(t,(m.get(t)||0)+1);return m}
+function matches(it){
+  if(!state.selected.size)return true;
+  const sel=[...state.selected];
+  return $('#mode').value==='and'?sel.every(t=>it.tags.includes(t)):sel.some(t=>it.tags.includes(t));
+}
+function applyFilter(){
+  let shown=0;
+  for(const it of state.items){const ok=matches(it);it.el.classList.toggle('hidden',!ok);if(ok)shown++}
+  $('#status').textContent=state.items.length?T`Показано ${shown} из ${state.items.length}`:'';
+  $('#empty').style.display=state.items.length?'none':'block';
+}
+let sbT;function scheduleSidebar(){clearTimeout(sbT);sbT=setTimeout(renderSidebar,250)}
+function renderSidebar(){
+  const counts=tagCounts();
+  let changed=false;
+  for(const t of [...state.selected])if(!counts.has(t)){state.selected.delete(t);changed=true}
+  const q=$('#tagSearch').value.replace(/\s+/g,' ').trim().toLowerCase();
+  let arr=[...counts.entries()];
+  arr.sort($('#sort').value==='alpha'?(a,b)=>a[0].localeCompare(b[0]):(a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const box=$('#tagBox'),sl=box.scrollLeft;
+  const frag=document.createDocumentFragment();
+  for(const [t,c] of arr){
+    if(q&&!t.toLowerCase().includes(q))continue;
+    const s=document.createElement('span');s.className='tag'+(state.selected.has(t)?' on':'');
+    s.append(t);const b=document.createElement('b');b.textContent=c;s.append(b);
+    s.onclick=()=>{
+      if(state.selected.has(t)){state.selected.delete(t);s.classList.remove('on')}
+      else{state.selected.add(t);s.classList.add('on');$('#repFrom').value=t}
+      applyFilter();
+    };
+    frag.appendChild(s);
+  }
+  if(!frag.childNodes.length){const h=document.createElement('span');h.className='hint';h.textContent=arr.length?tr('Ничего не найдено'):tr('Тегов пока нет');frag.appendChild(h)}
+  box.replaceChildren(frag);box.scrollLeft=sl;
+  $('#tagTotal').textContent=counts.size;
+  const dl=$('#tagList');dl.textContent='';
+  for(const [t] of arr){const o=document.createElement('option');o.value=t;dl.appendChild(o)}
+  if(changed)applyFilter();
+}
+$('#tagBox').addEventListener('wheel',e=>{
+  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.currentTarget.scrollLeft+=e.deltaY;e.preventDefault()}
+},{passive:false});
+$('#tagSearch').oninput=function(){
+  // пробелы в поле поиска: серия подряд -> один, ведущие убираем (хвостовой один оставляем, чтобы можно было печатать дальше)
+  const el=this,v=el.value,clean=x=>x.replace(/\s+/g,' ').replace(/^ /,'');
+  const nv=clean(v);
+  if(nv!==v){const pos=el.selectionStart;el.value=nv;const p=Math.min(clean(v.slice(0,pos)).length,nv.length);try{el.setSelectionRange(p,p)}catch(_){}}
+  renderSidebar();
+};
+$('#sort').onchange=renderSidebar;
+$('#mode').onchange=applyFilter;
+$('#btnReset').onclick=()=>{state.selected.clear();renderSidebar();applyFilter()};
+
+/* ---------- bulk operations ---------- */
+$('#btnAct').onclick=()=>{
+  const tags=parseTags($('#actTag').value);
+  if(!tags.length||!state.items.length)return toast(tr('Введи тег-активатор и добавь изображения'));
+  for(const it of state.items)setTags(it,[...tags,...it.tags.filter(t=>!tags.includes(t))]);
+  renderSidebar();applyFilter();toast(T`Активатор добавлен в начало: ${state.items.length} шт.`);
+};
+$('#btnAdd').onclick=()=>{
+  const tags=parseTags($('#addTag').value);
+  if(!tags.length||!state.items.length)return toast(tr('Введи тег и добавь изображения'));
+  const pos=$('#addPos').value;
+  const anchor=sq($('#addAfter').value).toLowerCase();
+  if(pos==='after'&&!anchor)return toast(tr('Укажи, после какого тега вставлять'));
+  let done=0,skipped=0;
+  for(const it of state.items){
+    const have=new Set(it.tags.map(t=>t.toLowerCase()));
+    const add=tags.filter(t=>!have.has(t.toLowerCase()));
+    if(pos==='start')setTags(it,[...add,...it.tags]);
+    else if(pos==='after'){
+      const i=it.tags.findIndex(t=>t.toLowerCase()===anchor);
+      if(i<0){skipped++;continue}
+      setTags(it,[...it.tags.slice(0,i+1),...add,...it.tags.slice(i+1)]);
+    }
+    else setTags(it,[...it.tags,...add]);
+    done++;
+  }
+  renderSidebar();applyFilter();
+  toast(pos==='after'?T`Добавлено в ${done} изображений`+(skipped?T`, пропущено (нет тега): ${skipped}`:''):tr('Тег добавлен ко всем изображениям'));
+};
+$('#addPos').onchange=e=>{
+  $('#addField').classList.toggle('after',e.target.value==='after');
+  if(e.target.value==='after')$('#addAfter').focus();
+};
+$('#btnRep').onclick=()=>{
+  const from=sq($('#repFrom').value),to=sq($('#repTo').value);
+  if(!from||!to)return toast(tr('Заполни оба поля'));
+  let n=0;
+  for(const it of state.items)if(it.tags.includes(from)){setTags(it,it.tags.map(t=>t===from?to:t));n++}
+  if(state.selected.delete(from))state.selected.add(to);
+  renderSidebar();applyFilter();toast(n?T`Заменено в ${n} изображениях`:tr('Такого тега нет'));
+};
+$('#btnDel').onclick=()=>{
+  const from=sq($('#repFrom').value);
+  if(!from)return toast(tr('Укажи тег для удаления'));
+  const n=state.items.filter(i=>i.tags.includes(from)).length;
+  if(!n)return toast(tr('Такого тега нет'));
+  if(!confirm(T`Удалить тег «${from}» из ${n} изображений?`))return;
+  for(const it of state.items)if(it.tags.includes(from))setTags(it,it.tags.filter(t=>t!==from));
+  renderSidebar();applyFilter();toast(T`Удалено из ${n} изображений`);
+};
+
+/* ---------- export ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(d){let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+
+async function toPng(file){
+  if(file.type==='image/png')return file;
+  const bmp=await createImageBitmap(file);
+  const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;
+  c.getContext('2d').drawImage(bmp,0,0);bmp.close&&bmp.close();
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  if(!blob)throw new Error(tr('Не удалось конвертировать ')+file.name);
+  return blob;
+}
+async function makeZip(entries){
+  const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+  const d=new Date();
+  const dt=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  const dd=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const e of entries){
+    const data=new Uint8Array(await e.data.arrayBuffer());
+    const name=enc.encode(e.name),crc=crc32(data),len=data.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+    h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,len,true);h.setUint32(22,len,true);
+    h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+    parts.push(h.buffer,name,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+    c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,len,true);c.setUint32(24,len,true);
+    c.setUint16(28,name.length,true);c.setUint32(42,offset,true);
+    central.push(c.buffer,name);
+    offset+=30+name.length+len;
+  }
+  let cdSize=0;for(const p of central)cdSize+=p.byteLength;
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+  end.setUint32(12,cdSize,true);end.setUint32(16,offset,true);
+  return new Blob([...parts,...central,end.buffer],{type:'application/zip'});
+}
+// нумерация: пробелы в полях «С» и «Цифр» не вводятся (клавиша, вставка), а при чтении любые пробельные символы выкидываются
+for(const id of ['startNum','digits']){
+  const el=$('#'+id);
+  el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Spacebar')e.preventDefault()});
+  el.addEventListener('paste',e=>{
+    const txt=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\s+/g,'');
+    e.preventDefault();
+    if(/^\d+$/.test(txt))el.value=txt;
+  });
+}
+const numVal=id=>parseInt(String($(id).value).replace(/\s+/g,''));
+async function produce(sink){
+  const n=state.items.length;
+  const start=Math.max(0,numVal('#startNum')||0);
+  const digits=Math.max(numVal('#digits')||3,String(start+n-1).length);
+  for(let i=0;i<n;i++){
+    const it=state.items[i];
+    const base=String(start+i).padStart(digits,'0');
+    setProgress(i/n);
+    await sink(base+'.png',await toPng(it.file));
+    await sink(base+'.txt',new Blob([dedupe(normTags(it.tags)).join(', ')],{type:'text/plain'}));
+  }
+  setProgress(1);
+}
+$('#btnZip').onclick=async()=>{
+  if(!state.items.length)return toast(tr('Нет изображений'));
+  try{
+    const entries=[];
+    await produce(async(name,data)=>entries.push({name,data}));
+    const zip=await makeZip(entries);
+    const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download='dataset.zip';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    toast(T`Экспортировано: ${state.items.length} изображений`);
+  }catch(e){console.error(e);toast(tr('Ошибка: ')+e.message)}
+  finally{setTimeout(()=>setProgress(null),400)}
+};
+$('#btnDir').onclick=async()=>{
+  if(!state.items.length)return toast(tr('Нет изображений'));
+  if(!window.showDirectoryPicker)return toast(tr('Браузер не поддерживает выбор папки — используй Экспорт ZIP (лучше Chrome/Edge)'));
+  try{
+    const dir=await showDirectoryPicker({mode:'readwrite'});
+    await produce(async(name,data)=>{
+      const fh=await dir.getFileHandle(name,{create:true});
+      const w=await fh.createWritable();await w.write(data);await w.close();
+    });
+    toast(T`Сохранено в папку: ${state.items.length} изображений`);
+  }catch(e){if(e.name!=='AbortError'){console.error(e);toast(tr('Ошибка: ')+e.message)}}
+  finally{setTimeout(()=>setProgress(null),400)}
+};
+
+/* ---------- misc ---------- */
+$('#btnClear').onclick=()=>{
+  if(!state.items.length)return;
+  if(!confirm(tr('Убрать все изображения и теги из редактора?')))return;
+  state.items.forEach(i=>{i.dead=true;URL.revokeObjectURL(i.url);if(i.turl)URL.revokeObjectURL(i.turl)});
+  state.items=[];state.selected.clear();$('#grid').textContent='';
+  renderSidebar();applyFilter();
+};
+$('#btnOpen').onclick=()=>$('#fileIn').click();
+$('#btnFolder').onclick=()=>$('#folderIn').click();
+$('#fileIn').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('#folderIn').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+let sizeRaf=0;
+function applySize(){
+  const el=$('#size'),v=+el.value,p=(v-el.min)/(el.max-el.min)*100;
+  el.style.setProperty('--p',p+'%');                       // заливка ползунка — сразу
+  $('#grid').style.setProperty('--w',v+'px');              // раскладка — не чаще раза за кадр (см. ниже)
+}
+$('#size').oninput=()=>{
+  const el=$('#size');el.style.setProperty('--p',((+el.value-el.min)/(el.max-el.min)*100)+'%');
+  if(!sizeRaf)sizeRaf=requestAnimationFrame(()=>{sizeRaf=0;applySize()});
+};
+applySize();
+
+let dragN=0;
+addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('#drop').style.display='flex'});
+addEventListener('dragleave',e=>{e.preventDefault();if(--dragN<=0){dragN=0;$('#drop').style.display='none'}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').style.display='none';if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+addEventListener('beforeunload',e=>{if(state.items.length){e.preventDefault();e.returnValue=''}});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').classList.remove('show')});
+
+// не даёт набрать/вставить больше одного пробела подряд; курсор остаётся на месте.
+// Клавиатуры телефонов превращают двойной пробел в «. » — такую точку откатываем обратно в один пробел
+function noDblSpace(el){
+  el.setAttribute('autocorrect','off');el.setAttribute('autocapitalize','off');el.spellcheck=false;
+  let last=el.value;
+  el.addEventListener('focus',()=>{last=el.value});
+  el.addEventListener('input',e=>{
+    let v=el.value,p=el.selectionStart;
+    if(p>=2&&v.slice(p-2,p)==='. '&&(e.data==='. '||(v.length===last.length+1&&last.slice(0,p-1)===v.slice(0,p-2)+' '))){
+      v=v.slice(0,p-2)+' '+v.slice(p);p--;
+      el.value=v;try{el.setSelectionRange(p,p)}catch{}
+    }
+    const n=v.replace(/[^\S\n]+/g,' ');
+    if(n!==v){const np=v.slice(0,p).replace(/[^\S\n]+/g,' ').length;el.value=n;try{el.setSelectionRange(np,np)}catch{}}
+    last=el.value;
+  });
+}
+['#actTag','#addTag','#addAfter','#repFrom','#repTo'].forEach(s=>noDblSpace($(s)));
+function saveAct(){try{localStorage.setItem('lora_tagger_act',$('#actTag').value)}catch{}}
+try{$('#actTag').value=sq(localStorage.getItem('lora_tagger_act')||'')}catch{}
+$('#actTag').addEventListener('input',saveAct);
+
+/* ---------- автотеггинг (WD14 / ONNX, всё считается локально в браузере) ---------- */
+const AT={ort:null,session:null,key:null,tags:null,size:448,nchw:false,inName:'',outName:'',blob:null,eps:[],busy:false,stop:false,fell:false};
+const AT_PRESETS=[
+  ['wd-v1-4-convnext-tagger-v2','WD14 ConvNeXt v2']
+];
+// модели прошлых версий тегера — вычищаем из кэша браузера
+const AT_OLD=['wd-vit-tagger-v3','wd-swinv2-tagger-v3','wd-convnext-tagger-v3','wd-vit-large-tagger-v3','wd-eva02-large-tagger-v3'];
+const AT_ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+const AT_CACHE='dstagger-models-v1';
+// теги-«рожицы» — подчёркивания в них не трогаем
+const KAOMOJI=new Set(['0_0','(o)_(o)','+_+','+_-','._.','<o>_<o>','<|>_<|>','=_=','>_<','3_3','6_9','>_o','@_@','^_^','o_o','u_u','x_x','|_|','||_||']);
+const atUrls=key=>key==='local'
+  ?{m:'https://local.model/model.onnx',t:'https://local.model/selected_tags.csv'}
+  :{m:`https://huggingface.co/SmilingWolf/${key}/resolve/main/model.onnx`,t:`https://huggingface.co/SmilingWolf/${key}/resolve/main/selected_tags.csv`};
+
+/* настройки */
+const ATC_DEF={model:'wd-v1-4-convnext-tagger-v2',gen:0.35,chr:0.85,max:0,chars:true,rating:false,spaces:true,esc:false,mode:'append',scope:'all',backend:'auto',ignore:''};
+const atCfg=(()=>{try{return {...ATC_DEF,...JSON.parse(localStorage.getItem('at_cfg')||'{}')}}catch{return {...ATC_DEF}}})();
+const atSave=()=>{try{localStorage.setItem('at_cfg',JSON.stringify(atCfg))}catch{}};
+const AT_BIND={atModel:'model',atGen:'gen',atChr:'chr',atMax:'max',atChars:'chars',atRating:'rating',atSpaces:'spaces',atEsc:'esc',atMode:'mode',atScope:'scope',atBackend:'backend'};
+const atInfo=t=>{$('#atStat').textContent=t};
+
+/* кэш моделей (Cache API; если недоступен — держим в памяти до перезагрузки страницы) */
+const atMem=new Map();
+async function cacheHas(u){if(atMem.has(u))return true;try{return !!await (await caches.open(AT_CACHE)).match(u)}catch{return false}}
+async function cacheGet(u){
+  if(atMem.has(u))return atMem.get(u);
+  try{const r=await (await caches.open(AT_CACHE)).match(u);return r?await r.blob():null}catch{return null}
+}
+async function cachePut(u,b){try{await (await caches.open(AT_CACHE)).put(u,new Response(b));atMem.delete(u)}catch(e){console.warn('cache',e);atMem.set(u,b)}}
+async function cacheDel(u){atMem.delete(u);try{await (await caches.open(AT_CACHE)).delete(u)}catch{}}
+
+async function atDownload(url,onp){
+  const r=await fetch(url);
+  if(!r.ok)throw new Error('HTTP '+r.status+tr(' при скачивании'));
+  const total=+r.headers.get('content-length')||0;
+  const rd=r.body.getReader(),chunks=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;onp(got,total)}
+  return new Blob(chunks);
+}
+const mb=n=>(n/1048576).toFixed(0)+tr(' МБ');
+
+async function atRefreshModels(){
+  const sel=$('#atModel'),cur=atCfg.model;
+  sel.textContent='';
+  for(const [id,label] of AT_PRESETS)sel.add(new Option((await cacheHas(atUrls(id).m)?'✓ ':'↓ ')+label,id));
+  if(await cacheHas(atUrls('local').m)){
+    let n='';try{n=localStorage.getItem('at_localname')||''}catch{}
+    sel.add(new Option(tr('✓ Свой файл')+(n?': '+n:''),'local'));
+  }
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:AT_PRESETS[0][0];
+  atCfg.model=sel.value;
+  if(!AT.busy)atInfo(sel.options[sel.selectedIndex].text.startsWith('↓')?tr('Модель не скачана — скачается при запуске'):tr('Модель готова'));
+}
+
+/* скачать/взять из кэша файлы модели */
+async function atFetchFiles(key){
+  const u=atUrls(key);
+  let tags=await cacheGet(u.t),model=await cacheGet(u.m);
+  if(tags&&model)return {tags,model};
+  if(key==='local')throw new Error(tr('свой файл не загружен — нажми «Файл…»'));
+  const label=(AT_PRESETS.find(p=>p[0]===key)||[0,key])[1];
+  if(!confirm(T`Модель «${label}» ещё не скачана.\nСкачать с huggingface.co (сотни МБ и более) и сохранить в кэш браузера?`))throw new Error(tr('скачивание отменено'));
+  atInfo(tr('Скачивание списка тегов…'));
+  tags=await atDownload(u.t,()=>{});
+  await cachePut(u.t,tags);
+  model=await atDownload(u.m,(g,t)=>{
+    const p=t?g/t:null;if(p!=null)setProgress(p);
+    atInfo(T`Скачивание модели: ${mb(g)}`+(t?T` из ${mb(t)} (${Math.round(p*100)}%)`:''));
+  });
+  setProgress(null);
+  await cachePut(u.m,model);
+  atRefreshModels();
+  return {tags,model};
+}
+
+function atParseCsv(text){
+  const split=l=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];
+    if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===','){o.push(c);c=''}else c+=ch}o.push(c);return o};
+  const rows=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
+  if(!rows.length)throw new Error(tr('selected_tags.csv пустой'));
+  const head=split(rows.shift()).map(s=>s.trim().toLowerCase());
+  let ni=head.indexOf('name');if(ni<0)ni=head.indexOf('tag');
+  const ci=head.indexOf('category');
+  if(ni<0||ci<0)throw new Error(tr('в selected_tags.csv нет колонок name и category'));
+  return rows.map(r=>{const f=split(r);return {name:f[ni],cat:+f[ci]}});
+}
+const loadScript=src=>new Promise((ok,err)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>err(new Error(tr('не удалось загрузить ')+src+tr(' (нужен интернет при первом запуске)')));document.head.appendChild(s)});
+
+async function atBuild(eps){
+  const buf=new Uint8Array(await AT.blob.arrayBuffer());
+  AT.session=await AT.ort.InferenceSession.create(buf,{executionProviders:eps,graphOptimizationLevel:'all'});
+  AT.eps=eps;
+  const s=AT.session;
+  AT.inName=s.inputNames[0];AT.outName=s.outputNames[0];
+  AT.size=448;AT.nchw=false;
+  try{
+    const m=s.inputMetadata;
+    const e=m&&(Array.isArray(m)?m.find(x=>x.name===AT.inName):m[AT.inName]);
+    const sh=e&&e.shape;
+    if(sh&&sh.length===4){
+      AT.nchw=sh[1]===3;
+      const v=AT.nchw?sh[2]:sh[1];
+      if(typeof v==='number'&&v>=16)AT.size=v;
+    }
+  }catch{}
+}
+function atEps(){
+  const b=atCfg.backend;
+  if(b==='gpu'){
+    if(!navigator.gpu)throw new Error(tr('WebGPU недоступен в этом браузере — используй свежий Chrome/Edge или выбери «Авто»/«CPU»'));
+    return ['webgpu'];
+  }
+  return b==='wasm'||!navigator.gpu?['wasm']:['webgpu','wasm'];
+}
+
+async function atLoadModel(key){
+  if(AT.session&&AT.key===key)return;
+  const {tags,model}=await atFetchFiles(key);
+  AT.tags=atParseCsv(await tags.text());
+  AT.blob=model;AT.fell=false;AT.session=null;AT.key=null;
+  atInfo(tr('Загрузка движка ONNX…'));
+  if(!AT.ort){
+    await loadScript(AT_ORT+'ort.webgpu.min.js');
+    AT.ort=window.ort;
+    AT.ort.env.wasm.wasmPaths=AT_ORT;
+    AT.ort.env.wasm.numThreads=Math.min(4,navigator.hardwareConcurrency||2);
+  }
+  atInfo(tr('Инициализация модели…'));
+  await atBuild(atEps());
+  AT.key=key;
+  atInfo(tr('Модель загружена · ')+(AT.eps[0]==='webgpu'?'GPU (WebGPU)':'CPU (WASM)'));
+}
+
+/* предобработка как у WD: белый фон, вписать в квадрат, BGR, 0..255 */
+const atCanvas=document.createElement('canvas');
+async function atPrep(file){
+  const S=AT.size,bmp=await createImageBitmap(file);
+  atCanvas.width=atCanvas.height=S;
+  const x=atCanvas.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,S,S);
+  const k=S/Math.max(bmp.width,bmp.height),w=Math.max(1,Math.round(bmp.width*k)),h=Math.max(1,Math.round(bmp.height*k));
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  x.drawImage(bmp,(S-w)>>1,(S-h)>>1,w,h);bmp.close&&bmp.close();
+  const d=x.getImageData(0,0,S,S).data,n=S*S,f=new Float32Array(n*3);
+  if(AT.nchw){for(let i=0;i<n;i++){f[i]=d[i*4+2];f[n+i]=d[i*4+1];f[2*n+i]=d[i*4]}}
+  else for(let i=0;i<n;i++){f[i*3]=d[i*4+2];f[i*3+1]=d[i*4+1];f[i*3+2]=d[i*4]}
+  return f;
+}
+
+/* игнор-лист: «_» = пробел, регистр не важен, * — маска */
+const atNorm=s=>s.toLowerCase().replace(/_/g,' ').replace(/\s+/g,' ').trim();
+// поле игнор-листа: серия пробелов/табов -> один пробел, ведущий пробел убираем; переводы строк (textarea) не трогаем
+function ignClean(x){return x.replace(/[^\S\r\n]+/g,' ').replace(/^ /,'')}
+function ignFix(el){
+  const v=el.value,nv=ignClean(v);if(nv===v)return;
+  const pos=el.selectionStart;el.value=nv;
+  const p=Math.min(ignClean(v.slice(0,pos)).length,nv.length);
+  try{el.setSelectionRange(p,p)}catch(_){}
+}
+function atIgnoreFn(){
+  const raw=atCfg.ignore.split(/[,\n]/).map(atNorm).filter(Boolean);
+  const exact=new Set(),rx=[];
+  for(const p of raw){
+    if(p.includes('*'))rx.push(new RegExp('^'+p.split('*').map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('.*')+'$'));
+    else exact.add(p);
+  }
+  return n=>{const k=atNorm(n);return exact.has(k)||rx.some(r=>r.test(k))};
+}
+
+function atPick(p,ign){
+  const c=atCfg,gen=[],chr=[];let rate=null;
+  let sig=false;for(let i=0;i<Math.min(p.length,64);i++)if(p[i]<0||p[i]>1){sig=true;break}
+  const n=Math.min(AT.tags.length,p.length);
+  for(let i=0;i<n;i++){
+    const t=AT.tags[i],v=sig?1/(1+Math.exp(-p[i])):p[i];
+    if(t.cat===9){if(c.rating&&(!rate||v>rate.v))rate={t,v};continue}
+    if(t.cat===4){if(c.chars&&v>=c.chr)chr.push({t,v});continue}
+    if(v>=c.gen)gen.push({t,v});
+  }
+  const byP=(a,b)=>b.v-a.v;
+  chr.sort(byP);gen.sort(byP);
+  let list=[...chr,...gen];if(rate)list.push(rate);
+  list=list.filter(x=>!ign(x.t.name));
+  if(c.max>0)list=list.slice(0,c.max);
+  return list.map(x=>{
+    let s=x.t.name;
+    if(c.spaces&&!KAOMOJI.has(s))s=s.replace(/_/g,' ');
+    s=s.replace(/\s+/g,' ').trim();
+    if(c.esc)s=s.replace(/[()]/g,'\\$&');
+    return s;
+  });
+}
+
+async function atInfer(file,ign){
+  const data=await atPrep(file),S=AT.size;
+  const t=new AT.ort.Tensor('float32',data,AT.nchw?[1,3,S,S]:[1,S,S,3]);
+  const out=await AT.session.run({[AT.inName]:t});
+  return atPick(out[AT.outName].data,ign);
+}
+async function atInferSafe(file,ign){
+  try{return await atInfer(file,ign)}
+  catch(e){
+    if(AT.eps[0]==='webgpu'&&atCfg.backend!=='gpu'&&!AT.fell){
+      AT.fell=true;console.warn('webgpu failed',e);toast(tr('WebGPU не сработал — переключаюсь на CPU (медленнее)'));
+      await atBuild(['wasm']);return atInfer(file,ign);
+    }
+    throw e;
+  }
+}
+
+const atItems=()=>{
+  const s=atCfg.scope;
+  return state.items.filter(i=>!i.dead&&(s==='visible'?!i.el.classList.contains('hidden'):s==='empty'?!i.tags.length:true));
+};
+function atBusyUI(on){
+  AT.busy=on;$('#atRun').textContent=on?tr('Стоп'):tr('Тегнуть');
+  $('#atRun').classList.toggle('primary',!on);
+}
+async function autotag(items){
+  if(AT.busy)return toast(tr('Теггинг уже выполняется'));
+  if(!items.length)return toast(tr('Нет изображений для теггинга (проверь «Область» в настройках)'));
+  atBusyUI(true);AT.stop=false;
+  let n=0,added=0;const t0=performance.now();
+  try{
+    await atLoadModel(atCfg.model);
+    const ign=atIgnoreFn(),ak=actKeys();
+    for(const it of items){
+      if(AT.stop)break;
+      if(it.dead)continue;
+      const names=await atInferSafe(it.file,ign);
+      if(atCfg.mode==='replace')setTags(it,[...it.tags.filter(t=>ak.has(t.toLowerCase())),...names]);
+      else setTags(it,[...it.tags,...names]);
+      added+=names.length;n++;
+      setProgress(n/items.length);atInfo(T`Теггинг: ${n} из ${items.length} · ${AT.eps[0]==='webgpu'?'GPU':'CPU'}`);
+      if(n%5===0)scheduleSidebar();
+    }
+    const sec=((performance.now()-t0)/1000).toFixed(1);
+    toast((AT.stop?tr('Остановлено. '):tr('Готово. '))+T`Обработано: ${n}, тегов добавлено: ${added}, ${sec} с`);
+  }catch(e){
+    console.error(e);toast(tr('Автотеггинг: ')+e.message);
+  }finally{
+    atBusyUI(false);setTimeout(()=>setProgress(null),400);
+    renderSidebar();applyFilter();atRefreshModels();
+  }
+}
+
+/* ---------- UI автотеггинга ---------- */
+function atBind(){
+  for(const [id,k] of Object.entries(AT_BIND)){
+    const el=$('#'+id);if(!el)continue;
+    const chk=el.type==='checkbox',num=el.type==='number';
+    if(id!=='atModel'){if(chk)el.checked=!!atCfg[k];else el.value=atCfg[k]}
+    const h=()=>{atCfg[k]=chk?el.checked:num?(parseFloat(el.value)||0):el.value;atSave();if(id==='atModel'||id==='atBackend')atModelChanged(id)};
+    el.addEventListener(chk||el.tagName==='SELECT'?'change':'input',h);
+  }
+  const syncIgn=src=>{ignFix(src);atCfg.ignore=src.value;$('#atIgnore').value=src.value;$('#atIgnoreBig').value=src.value;atSave()};
+  atCfg.ignore=ignClean(atCfg.ignore||'');
+  $('#atIgnore').value=$('#atIgnoreBig').value=atCfg.ignore;
+  $('#atIgnore').addEventListener('input',e=>syncIgn(e.target));
+  $('#atIgnoreBig').addEventListener('input',e=>syncIgn(e.target));
+}
+function atModelChanged(id){
+  if(id==='atBackend'){AT.session=null;AT.key=null;return}
+  atRefreshModels();
+}
+$('#atRun').onclick=()=>{if(AT.busy){AT.stop=true;atInfo(tr('Останавливаю…'))}else autotag(atItems())};
+$('#atOpen').onclick=()=>$('#atDlg').showModal();
+$('#atClose').onclick=()=>$('#atDlg').close();
+$('#atDlg').addEventListener('click',e=>{if(e.target===$('#atDlg'))$('#atDlg').close()});
+$('#atIgnSel').onclick=()=>{
+  const sel=[...state.selected];
+  if(!sel.length)return toast(tr('Сначала выбери теги в панели тегов'));
+  const cur=atCfg.ignore.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);
+  const have=new Set(cur.map(atNorm));
+  for(const t of sel)if(!have.has(atNorm(t)))cur.push(t);
+  atCfg.ignore=cur.join(', ');$('#atIgnore').value=$('#atIgnoreBig').value=atCfg.ignore;atSave();
+  toast(T`В игнор добавлено тегов: ${sel.length}`);
+};
+$('#atIgnClr').onclick=()=>{atCfg.ignore='';$('#atIgnore').value=$('#atIgnoreBig').value='';atSave()};
+function fillLinks(){const e=$('#atLinks');if(e)e.innerHTML=AT_PRESETS.map(([id])=>`<a href="https://huggingface.co/SmilingWolf/${id}/tree/main" target="_blank" rel="noopener">${id}</a>`).join(' · ')}
+fillLinks();
+
+$('#atDl').onclick=async()=>{
+  if(AT.busy)return;
+  atBusyUI(true);
+  try{await atFetchFiles(atCfg.model);toast(tr('Модель скачана и сохранена в кэше'))}
+  catch(e){toast(tr('Ошибка: ')+e.message)}
+  finally{atBusyUI(false);setProgress(null);atRefreshModels()}
+};
+$('#atDel').onclick=async()=>{
+  const key=atCfg.model,u=atUrls(key);
+  if(!await cacheHas(u.m))return toast(tr('Эта модель не в кэше'));
+  if(!confirm(tr('Удалить модель из кэша браузера? При следующем запуске её придётся скачать заново.')))return;
+  await cacheDel(u.m);await cacheDel(u.t);
+  if(AT.key===key){AT.session=null;AT.key=null;AT.blob=null}
+  await atRefreshModels();toast(tr('Удалено из кэша'));
+};
+$('#atSaveDisk').onclick=async()=>{
+  const key=atCfg.model,u=atUrls(key);
+  const m=await cacheGet(u.m),t=await cacheGet(u.t);
+  if(!m||!t)return toast(tr('Модель ещё не скачана'));
+  const save=(b,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)};
+  const base=key==='local'?'model':key;
+  save(m,base+'.onnx');setTimeout(()=>save(t,base+'_selected_tags.csv'),500);
+};
+$('#atFile').onclick=()=>$('#atFileIn').click();
+$('#atFileIn').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';
+  const m=fs.find(f=>/\.onnx$/i.test(f.name)),t=fs.find(f=>/\.csv$/i.test(f.name));
+  if(!m&&!t)return toast(tr('Выбери model.onnx и selected_tags.csv (можно оба сразу)'));
+  const u=atUrls('local');
+  try{
+    if(t){atParseCsv(await t.text());await cachePut(u.t,t)}
+    if(m)await cachePut(u.m,m);
+    if(!await cacheHas(u.m))throw new Error(tr('не хватает файла .onnx'));
+    if(!await cacheHas(u.t))throw new Error(tr('не хватает selected_tags.csv — список тегов модели'));
+    if(m)try{localStorage.setItem('at_localname',m.name)}catch{}
+    AT.session=null;AT.key=null;atCfg.model='local';atSave();
+    await atRefreshModels();toast(tr('Свой файл загружен — можно тегать'));
+  }catch(err){console.error(err);toast(tr('Ошибка: ')+err.message)}
+};
+
+atBind();
+atRefreshModels();
+for(const id of AT_OLD){const u=atUrls(id);cacheDel(u.m);cacheDel(u.t)}
+
+initI18n();
+</script>
+</body>
+</html>
